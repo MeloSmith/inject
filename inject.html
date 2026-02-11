@@ -32,18 +32,21 @@ text-decoration:underline;display:none}
 border:1px solid #222;border-radius:8px;padding:16px}
 .info p{color:#aaa;font-size:.85rem;margin-bottom:.5rem}
 .info strong{color:#fff}
+#manual{display:none}
 </style>
 </head>
 <body>
 <div class="c">
-<h1 id="title">Chargement...</h1>
+<h1 id="title">Injection en cours...</h1>
 <div class="s" id="spinner"></div>
-<p class="sub" id="subtitle"></p>
-<div id="content"></div>
+<p class="sub" id="subtitle">L'extension OSNEAK prend le relais</p>
+<div id="manual"></div>
 </div>
 
 <script>
-(async function() {
+// Wait for extension to handle the injection.
+// If after 3s we're still on this page, show manual fallback.
+setTimeout(async function() {
     const $ = id => document.getElementById(id);
 
     const fail = msg => {
@@ -53,26 +56,26 @@ border:1px solid #222;border-radius:8px;padding:16px}
         $('subtitle').textContent = msg;
     };
 
+    // If we're still here, extension didn't redirect — show manual mode
+    $('title').textContent = 'Panier pret !';
+    $('title').classList.add('ok');
+    $('spinner').style.display = 'none';
+    $('subtitle').textContent = 'Extension non detectee — mode manuel';
+
     try {
         const params = new URLSearchParams(window.location.search);
         const pasteId = params.get('p') || params.get('paste');
-
         if (!pasteId) { fail('Parametre "p" manquant'); return; }
 
-        // Fetch session data from dpaste
         const rawUrl = pasteId.startsWith('http')
-            ? pasteId
-            : 'https://dpaste.com/' + pasteId + '.txt';
+            ? pasteId : 'https://dpaste.com/' + pasteId + '.txt';
 
         const resp = await fetch(rawUrl);
         if (!resp.ok) { fail('Donnees introuvables (HTTP ' + resp.status + ')'); return; }
 
-        const dataStr = await resp.text();
-        let data;
-        try { data = JSON.parse(dataStr); }
-        catch(e) { fail('Donnees invalides'); return; }
+        const data = JSON.parse(await resp.text());
 
-        // Build the console injection code
+        // Build console code
         const lines = [];
         const cookies = data.cookies || {};
         const domain = data.domain || '.ticketmaster.fr';
@@ -90,22 +93,15 @@ border:1px solid #222;border-radius:8px;padding:16px}
         lines.push("location.href='" + target + "';");
         const code = lines.join('\n');
 
-        // Hide spinner, show UI
-        $('spinner').style.display = 'none';
-        $('title').textContent = 'Panier pret !';
-        $('title').classList.add('ok');
-        $('subtitle').textContent = 'Clique sur le bouton pour copier et ouvrir Ticketmaster';
-
         // Event info
         let eventInfo = '';
         try {
             const basket = ls['basket_78768'] ? JSON.parse(ls['basket_78768']) : null;
-            if (basket && basket.items && basket.items[0]) {
-                eventInfo = basket.items[0].title || '';
-            }
+            if (basket && basket.items && basket.items[0]) eventInfo = basket.items[0].title || '';
         } catch(e) {}
 
-        $('content').innerHTML =
+        $('manual').style.display = 'block';
+        $('manual').innerHTML =
             (eventInfo ? '<div class="info" style="display:block"><p><strong>' + eventInfo + '</strong></p></div>' : '') +
             '<button class="btn" id="copyBtn">COPIER & OUVRIR TICKETMASTER</button>' +
             '<p class="toggle" id="toggleCode" style="display:block">Voir le code</p>' +
@@ -113,22 +109,19 @@ border:1px solid #222;border-radius:8px;padding:16px}
 
         $('codeContent').textContent = code;
 
-        // Copy button: copy code to clipboard + open TM in new tab
         $('copyBtn').addEventListener('click', async function() {
             try {
                 await navigator.clipboard.writeText(code);
-                $('copyBtn').textContent = 'COPIE ! Ouvre la console (F12) et colle (Ctrl+V)';
+                $('copyBtn').textContent = 'COPIE ! F12 > Console > Ctrl+V > Entree';
                 $('copyBtn').classList.add('copied');
-                $('subtitle').textContent = 'Code copie ! Va sur l\'onglet Ticketmaster, ouvre la console (F12 > Console), et colle avec Ctrl+V puis Entree.';
-                // Open ticketmaster in new tab
+                $('subtitle').textContent = 'Code copie ! Colle-le dans la console sur Ticketmaster';
                 window.open('https://www.ticketmaster.fr', '_blank');
             } catch(e) {
-                // Fallback: select the code
                 const range = document.createRange();
                 range.selectNodeContents($('codeContent'));
                 window.getSelection().removeAllRanges();
                 window.getSelection().addRange(range);
-                $('copyBtn').textContent = 'Copie manuelle: Ctrl+C puis colle sur TM';
+                $('copyBtn').textContent = 'Ctrl+C pour copier, puis colle sur TM';
                 $('codeBox').style.display = 'block';
             }
         });
@@ -141,7 +134,7 @@ border:1px solid #222;border-radius:8px;padding:16px}
     } catch(e) {
         fail('Erreur: ' + e.message);
     }
-})();
+}, 3000);
 </script>
 </body>
 </html>

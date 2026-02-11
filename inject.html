@@ -3,107 +3,140 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OSNEAK - Chargement du panier...</title>
+<title>OSNEAK - Panier</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
-display:flex;justify-content:center;align-items:center;height:100vh;
+display:flex;justify-content:center;align-items:center;min-height:100vh;
 background:#0a0a0a;color:#fff}
-.c{text-align:center;max-width:400px;padding:2rem}
+.c{text-align:center;max-width:500px;padding:2rem;width:100%}
 h1{font-size:1.4rem;margin-bottom:.5rem}
 .s{width:44px;height:44px;border:3px solid #222;border-top-color:#22c55e;
 border-radius:50%;animation:r .7s linear infinite;margin:1.5rem auto}
 @keyframes r{to{transform:rotate(360deg)}}
-p{color:#666;font-size:.85rem;margin-top:.8rem}
 .ok{color:#22c55e}.err{color:#ef4444}
-.step{color:#888;font-size:.8rem;margin-top:.3rem;transition:color .3s}
-.step.done{color:#22c55e}
+.sub{color:#666;font-size:.85rem;margin-top:.5rem}
+.btn{display:inline-block;margin-top:1.5rem;padding:14px 32px;
+background:#22c55e;color:#000;font-weight:700;font-size:1rem;
+border:none;border-radius:8px;cursor:pointer;text-decoration:none;
+transition:background .2s}
+.btn:hover{background:#16a34a}
+.copied{background:#16a34a !important}
+.code-box{margin-top:1.2rem;background:#111;border:1px solid #222;
+border-radius:8px;padding:12px;position:relative;text-align:left;
+max-height:120px;overflow:auto;display:none}
+.code-box code{font-size:.7rem;color:#888;word-break:break-all;white-space:pre-wrap}
+.toggle{color:#444;font-size:.75rem;margin-top:1rem;cursor:pointer;
+text-decoration:underline;display:none}
+.info{display:none;margin-top:1.5rem;text-align:left;background:#111;
+border:1px solid #222;border-radius:8px;padding:16px}
+.info p{color:#aaa;font-size:.85rem;margin-bottom:.5rem}
+.info strong{color:#fff}
 </style>
 </head>
 <body>
 <div class="c">
-<h1 id="title">Chargement du panier...</h1>
+<h1 id="title">Chargement...</h1>
 <div class="s" id="spinner"></div>
-<p id="step1" class="step">1. Recuperation des donnees...</p>
-<p id="step2" class="step">2. Injection des cookies...</p>
-<p id="step3" class="step">3. Injection du localStorage...</p>
-<p id="step4" class="step">4. Redirection vers le panier...</p>
-<p id="status" style="margin-top:1.5rem"></p>
+<p class="sub" id="subtitle"></p>
+<div id="content"></div>
 </div>
 
 <script>
 (async function() {
     const $ = id => document.getElementById(id);
-    const done = id => { $(id).classList.add('done'); $(id).textContent = $(id).textContent.replace('...','OK'); };
+
     const fail = msg => {
         $('title').textContent = 'Erreur';
         $('title').classList.add('err');
         $('spinner').style.display = 'none';
-        $('status').textContent = msg;
-        $('status').classList.add('err');
+        $('subtitle').textContent = msg;
     };
 
     try {
-        // Get paste ID from URL params
         const params = new URLSearchParams(window.location.search);
         const pasteId = params.get('p') || params.get('paste');
 
-        if (!pasteId) {
-            fail('Parametre "p" manquant dans l\'URL');
-            return;
-        }
+        if (!pasteId) { fail('Parametre "p" manquant'); return; }
 
-        // Step 1: Fetch data from dpaste
+        // Fetch session data from dpaste
         const rawUrl = pasteId.startsWith('http')
             ? pasteId
             : 'https://dpaste.com/' + pasteId + '.txt';
 
         const resp = await fetch(rawUrl);
-        if (!resp.ok) {
-            fail('Impossible de recuperer les donnees (HTTP ' + resp.status + ')');
-            return;
-        }
+        if (!resp.ok) { fail('Donnees introuvables (HTTP ' + resp.status + ')'); return; }
+
         const dataStr = await resp.text();
-        done('step1');
-
-        // Parse JSON data
         let data;
-        try {
-            data = JSON.parse(dataStr);
-        } catch(e) {
-            fail('Donnees invalides: ' + e.message);
-            return;
-        }
+        try { data = JSON.parse(dataStr); }
+        catch(e) { fail('Donnees invalides'); return; }
 
-        // Step 2: Inject cookies
+        // Build the console injection code
+        const lines = [];
         const cookies = data.cookies || {};
         const domain = data.domain || '.ticketmaster.fr';
         for (const [name, value] of Object.entries(cookies)) {
             if (value) {
-                document.cookie = name + '=' + value + ';domain=' + domain + ';path=/;secure;SameSite=None';
+                const safe = String(value).replace(/'/g, "\\'");
+                lines.push("document.cookie='" + name + "=" + safe + ";domain=" + domain + ";path=/;secure';");
             }
         }
-        done('step2');
-
-        // Step 3: Inject localStorage
         const ls = data.localStorage || {};
         for (const [key, val] of Object.entries(ls)) {
-            try {
-                localStorage.setItem(key, val);
-            } catch(e) {}
+            lines.push("localStorage.setItem(" + JSON.stringify(key) + "," + JSON.stringify(val) + ");");
         }
-        done('step3');
-
-        // Step 4: Redirect
         const target = data.redirect || 'https://www.ticketmaster.fr/en/panier';
-        done('step4');
+        lines.push("location.href='" + target + "';");
+        const code = lines.join('\n');
 
-        $('title').textContent = 'Redirection...';
+        // Hide spinner, show UI
+        $('spinner').style.display = 'none';
+        $('title').textContent = 'Panier pret !';
         $('title').classList.add('ok');
+        $('subtitle').textContent = 'Clique sur le bouton pour copier et ouvrir Ticketmaster';
 
-        setTimeout(function() {
-            window.location.href = target;
-        }, 600);
+        // Event info
+        let eventInfo = '';
+        try {
+            const basket = ls['basket_78768'] ? JSON.parse(ls['basket_78768']) : null;
+            if (basket && basket.items && basket.items[0]) {
+                eventInfo = basket.items[0].title || '';
+            }
+        } catch(e) {}
+
+        $('content').innerHTML =
+            (eventInfo ? '<div class="info" style="display:block"><p><strong>' + eventInfo + '</strong></p></div>' : '') +
+            '<button class="btn" id="copyBtn">COPIER & OUVRIR TICKETMASTER</button>' +
+            '<p class="toggle" id="toggleCode" style="display:block">Voir le code</p>' +
+            '<div class="code-box" id="codeBox"><code id="codeContent"></code></div>';
+
+        $('codeContent').textContent = code;
+
+        // Copy button: copy code to clipboard + open TM in new tab
+        $('copyBtn').addEventListener('click', async function() {
+            try {
+                await navigator.clipboard.writeText(code);
+                $('copyBtn').textContent = 'COPIE ! Ouvre la console (F12) et colle (Ctrl+V)';
+                $('copyBtn').classList.add('copied');
+                $('subtitle').textContent = 'Code copie ! Va sur l\'onglet Ticketmaster, ouvre la console (F12 > Console), et colle avec Ctrl+V puis Entree.';
+                // Open ticketmaster in new tab
+                window.open('https://www.ticketmaster.fr', '_blank');
+            } catch(e) {
+                // Fallback: select the code
+                const range = document.createRange();
+                range.selectNodeContents($('codeContent'));
+                window.getSelection().removeAllRanges();
+                window.getSelection().addRange(range);
+                $('copyBtn').textContent = 'Copie manuelle: Ctrl+C puis colle sur TM';
+                $('codeBox').style.display = 'block';
+            }
+        });
+
+        $('toggleCode').addEventListener('click', function() {
+            const box = $('codeBox');
+            box.style.display = box.style.display === 'none' ? 'block' : 'none';
+        });
 
     } catch(e) {
         fail('Erreur: ' + e.message);

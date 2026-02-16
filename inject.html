@@ -76,20 +76,24 @@ setTimeout(async function() {
         const data = JSON.parse(await resp.text());
 
         // Build console code
+        // Strategy: set cookies WITHOUT domain param (auto-binds to current host)
+        // This is more reliable than specifying domain, especially for white-label sites
         const lines = [];
         const cookies = data.cookies || {};
-        const domain = data.domain || '.ticketmaster.fr';
         for (const [name, value] of Object.entries(cookies)) {
             if (value) {
                 const safe = String(value).replace(/'/g, "\\'");
-                lines.push("document.cookie='" + name + "=" + safe + ";domain=" + domain + ";path=/;secure';");
+                // Set without domain → attaches to exact current host (most reliable)
+                lines.push("document.cookie='" + name + "=" + safe + ";path=/;secure;SameSite=Lax';");
             }
         }
+        // Also clear any existing basket from localStorage before setting ours
+        lines.push("try{Object.keys(localStorage).filter(k=>k.startsWith('basket_')).forEach(k=>localStorage.removeItem(k))}catch(e){}");
         const ls = data.localStorage || {};
         for (const [key, val] of Object.entries(ls)) {
             lines.push("localStorage.setItem(" + JSON.stringify(key) + "," + JSON.stringify(val) + ");");
         }
-        const target = data.redirect || 'https://www.ticketmaster.fr/en/panier';
+        const target = data.redirect || 'https://www.ticketmaster.fr/fr/panier';
         lines.push("location.href='" + target + "';");
         const code = lines.join('\n');
 

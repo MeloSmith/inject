@@ -93,17 +93,22 @@ setTimeout(async function() {
         lines.push("location.href='" + target + "';");
         const code = lines.join('\n');
 
-        // Event info
+        // Event info — find any basket_* key in localStorage
         let eventInfo = '';
         try {
-            const basket = ls['basket_78768'] ? JSON.parse(ls['basket_78768']) : null;
+            const basketKey = Object.keys(ls).find(k => k.startsWith('basket_'));
+            const basket = basketKey ? JSON.parse(ls[basketKey]) : null;
             if (basket && basket.items && basket.items[0]) eventInfo = basket.items[0].title || '';
         } catch(e) {}
+
+        // Determine target site from dpaste data
+        const siteBase = data.site_base || 'https://www.ticketmaster.fr';
+        const siteName = new URL(siteBase).hostname.replace('www.', '').split('.').slice(-2).join('.');
 
         $('manual').style.display = 'block';
         $('manual').innerHTML =
             (eventInfo ? '<div class="info" style="display:block"><p><strong>' + eventInfo + '</strong></p></div>' : '') +
-            '<button class="btn" id="copyBtn">COPIER & OUVRIR TICKETMASTER</button>' +
+            '<button class="btn" id="copyBtn">COPIER & OUVRIR ' + siteName.toUpperCase() + '</button>' +
             '<p class="toggle" id="toggleCode" style="display:block">Voir le code</p>' +
             '<div class="code-box" id="codeBox"><code id="codeContent"></code></div>';
 
@@ -114,14 +119,14 @@ setTimeout(async function() {
                 await navigator.clipboard.writeText(code);
                 $('copyBtn').textContent = 'COPIE ! F12 > Console > Ctrl+V > Entree';
                 $('copyBtn').classList.add('copied');
-                $('subtitle').textContent = 'Code copie ! Colle-le dans la console sur Ticketmaster';
-                window.open('https://www.ticketmaster.fr', '_blank');
+                $('subtitle').textContent = 'Code copie ! Colle-le dans la console sur ' + siteName;
+                window.open(siteBase, '_blank');
             } catch(e) {
                 const range = document.createRange();
                 range.selectNodeContents($('codeContent'));
                 window.getSelection().removeAllRanges();
                 window.getSelection().addRange(range);
-                $('copyBtn').textContent = 'Ctrl+C pour copier, puis colle sur TM';
+                $('copyBtn').textContent = 'Ctrl+C pour copier, puis colle sur ' + siteName;
                 $('codeBox').style.display = 'block';
             }
         });

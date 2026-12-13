@@ -4,233 +4,286 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plan de salle Olympia (démo)</title>
-<meta name="claude:search" content="Démo d'un plan de salle en 3D pour L'Olympia à Paris, sur une maquette schématique non officielle. On fait tourner la salle, on clique un siège précis, puis on s'y assoit pour voir la scène depuis cette place, avec distance, note de vue et prix d'exemple sur un billet papier. Style affiche de music-hall noir, rouge et ivoire, avec un programme fictif de mises en vente et un aperçu des pages SEO générées.">
+<meta name="claude:search" content="Démo d'un plan de salle en 3D pour L'Olympia à Paris : une maquette claire où l'on fait tourner la salle, clique un fauteuil précis de l'orchestre, de la mezzanine ou du balcon, puis s'y assoit pour voir la scène. Les blocs, rangs et effectifs viennent du plan de vente ; les dimensions sont estimées. Design épuré crème, vert sapin et aluminium, avec chiffres de la salle, programme officiel et aperçu des pages SEO.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Mono:wght@400;500&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Parti pris : une affiche de music-hall. La salle noire en 3D occupe l'écran, le titre est une affiche rouge,
-   la place choisie est un billet papier ivoire. Dessous, le programme imprimé sur papier, puis la machinerie en noir. */
+/* Parti pris : une maquette d'architecte posée sur fond crème. La 3D est l'objet, l'interface s'efface autour :
+   une seule famille de caractères, des graisses légères, du vert sapin pour l'action, de l'aluminium pour la structure. */
 :root{
-  color-scheme:dark;
-  --noir:#0c0809; --coulisse:#171012; --filet:#3a2a2e;
-  --rouge:#e0162b; --rideau:#7c0c18;
-  --ivoire:#f1e9dc; --encre:#150d0f; --papier-filet:#cfc3b2;
-  --or:#d9a441; --rose:#d98a8a; --vin:#8a2a40;
-  --fumee:#9c8b8e;
-  --affiche:"Anton","Haettenschweiler","Arial Narrow",Impact,sans-serif;
-  --texte:"Spectral",Georgia,"Times New Roman",serif;
-  --mono:"DM Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+  --creme:#f4f0e6; --creme-2:#ebe6da; --blanc:#fbf9f4;
+  --sapin:#1c3a2e; --sapin-2:#2f5a47; --sauge:#9fb5a6;
+  --alu:#c9cccd; --alu-2:#8b9195; --filet:rgba(20,32,27,.12);
+  --encre:#14201b; --doux:#5d6862;
+  --cuivre:#c4622d; --laiton:#a88f55;
+  --sans:"Geist",-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--noir);color:var(--ivoire);font-family:var(--texte);font-size:17px;line-height:1.5}
+body{margin:0;background:var(--creme);color:var(--encre);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p{margin:0}
-h1,h2{font-family:var(--affiche);font-weight:400;text-transform:uppercase;line-height:.92;letter-spacing:.005em;text-wrap:balance}
+h1,h2{font-weight:300;letter-spacing:-.035em;line-height:1.04;text-wrap:balance;color:var(--sapin)}
+h2{font-size:clamp(1.9rem,3.6vw,3rem)}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:2px solid var(--or);outline-offset:2px}
-.mono{font-family:var(--mono);font-size:.72rem;letter-spacing:.09em;text-transform:uppercase}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--sapin);outline-offset:2px}
+.eyebrow{font-size:.78rem;font-weight:500;letter-spacing:.02em;color:var(--doux)}
+.num{font-variant-numeric:tabular-nums}
 
-.strip{background:var(--rideau);color:var(--ivoire);padding:7px 16px;text-align:center;font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 28px;font-size:.84rem}
+nav .brand{font-weight:600;letter-spacing:-.02em;color:var(--sapin);font-size:1rem}
+nav .tag{color:var(--doux);text-align:right}
 
-/* ---------- La salle ---------- */
-.hall{position:relative;height:clamp(640px,94vh,940px);overflow:hidden;background:var(--noir)}
-.stagewrap{position:absolute;inset:0}
-#gl{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+/* ---------- Scène 3D ---------- */
+.hero{position:relative;height:clamp(660px,90vh,920px);overflow:hidden;background:radial-gradient(120% 90% at 40% 30%,var(--blanc),var(--creme) 55%,var(--creme-2))}
+.stage3d{position:absolute;inset:0}
+#gl{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}
 #gl.drag{cursor:grabbing}
 #gl.over{cursor:pointer}
-.nogl{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--fumee)}
-.masthead{position:absolute;left:28px;top:26px;z-index:2;pointer-events:none;display:flex;flex-direction:column;gap:12px;max-width:min(46vw,560px)}
-.masthead .mono{color:var(--fumee)}
-.masthead{transition:opacity .5s}
-@media (min-width:901px){.hall.seated .masthead{opacity:0}}
-@media (prefers-reduced-motion:reduce){.masthead{transition:none}}
-h1{font-size:clamp(2.7rem,5.6vw,5.4rem);color:var(--rouge)}
-h1 span{display:block;color:var(--ivoire)}
-.lede{font-style:italic;font-size:1.12rem;max-width:30ch;color:var(--ivoire)}
+.nogl{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--doux)}
+.intro{position:absolute;left:28px;top:20px;z-index:2;pointer-events:none;display:flex;flex-direction:column;gap:10px;max-width:min(40vw,470px);transition:opacity .45s}
+.intro h1{font-size:clamp(2rem,3.9vw,3.5rem)}
+.intro p{color:var(--doux);max-width:34ch}
+@media (min-width:901px){.hero.seated .intro{opacity:0}}
+.tip{position:absolute;z-index:3;pointer-events:none;background:var(--encre);color:var(--blanc);padding:6px 10px;border-radius:8px;font-size:.76rem;white-space:nowrap;transform:translate(14px,-130%);display:none}
+.dock{position:absolute;left:28px;bottom:24px;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dock .hint{font-size:.78rem;color:var(--doux);margin-left:6px}
+.pill{border:1px solid var(--filet);background:rgba(251,249,244,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:999px;padding:9px 16px;font-size:.84rem;font-weight:500;color:var(--encre)}
+.pill:hover{background:var(--blanc)}
+.pill.round{width:40px;height:40px;padding:0;font-size:1.1rem;line-height:1}
+.pill[hidden]{display:none}
 
-.tip{position:absolute;z-index:3;pointer-events:none;background:var(--ivoire);color:var(--encre);padding:4px 8px;font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;transform:translate(14px,-130%);display:none}
-.viewbar{position:absolute;right:28px;bottom:26px;z-index:2;display:flex;gap:8px;align-items:center}
-.hint{position:absolute;right:28px;bottom:78px;z-index:1;color:var(--fumee);pointer-events:none;text-align:right;white-space:nowrap}
-.key{background:transparent;border:1px solid var(--filet);color:var(--ivoire);padding:9px 12px;font-family:var(--mono);font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;border-radius:0;background:rgba(12,8,9,.72)}
-.key:hover{border-color:var(--ivoire)}
-.key[aria-pressed="true"]{background:var(--ivoire);color:var(--encre);border-color:var(--ivoire)}
-.key.sq{width:38px;padding:9px 0;text-align:center}
-.key[hidden]{display:none}
-
-/* ---------- Le billet ---------- */
-.ticket{position:absolute;right:28px;top:26px;z-index:2;width:306px;background:var(--ivoire);color:var(--encre);
-  --n:9px;
-  -webkit-mask:radial-gradient(circle var(--n) at 0 var(--tear),#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle var(--n) at 100% var(--tear),#0000 98%,#000) 100% 0/51% 100% no-repeat;
-  mask:radial-gradient(circle var(--n) at 0 var(--tear),#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle var(--n) at 100% var(--tear),#0000 98%,#000) 100% 0/51% 100% no-repeat;
-  --tear:178px}
-.ticket .head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 18px 0;height:40px}
-.ticket .cat{display:inline-flex;align-items:center;gap:6px}
-.ticket .cat i{width:9px;height:9px;border-radius:50%;display:block;border:1px solid var(--encre)}
-.nums{display:grid;grid-template-columns:1fr 1fr;padding:6px 18px 0;height:122px}
-.nums div{display:flex;flex-direction:column}
-.nums div+div{border-left:1px solid var(--papier-filet);padding-left:16px}
-.nums b{font-family:var(--affiche);font-weight:400;font-size:5.2rem;line-height:1;font-variant-numeric:tabular-nums;color:var(--rouge)}
-.nums .wide{grid-column:1/-1;border:0;padding:0}
-.nums .wide b{font-size:3.3rem;line-height:1.05;padding-top:8px}
-.tear{border-top:2px dashed var(--papier-filet);margin:13px 14px 0}
-.rows{padding:10px 18px 0;display:flex;flex-direction:column}
-.rows div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 0;border-bottom:1px solid var(--papier-filet)}
-.rows strong{font-family:var(--mono);font-weight:500;font-size:.95rem;font-variant-numeric:tabular-nums}
-.ticket .notes{padding:10px 18px 0;font-style:italic;font-size:.95rem;line-height:1.35;min-height:4.1em}
-.ticket .acts{padding:12px 18px 16px;display:flex;flex-direction:column;gap:8px}
-.go{background:var(--rouge);color:#fff;border:0;padding:13px 12px;font-family:var(--affiche);font-size:1.15rem;letter-spacing:.04em;text-transform:uppercase;width:100%}
-.go:hover{background:var(--encre)}
-.lnk{background:none;border:0;padding:0;text-align:left;color:var(--encre);text-decoration:underline;text-underline-offset:3px}
-.msg{font-family:var(--mono);font-size:.68rem;line-height:1.4;min-height:1.4em}
-
-/* ---------- La console ---------- */
-.console{position:absolute;left:28px;bottom:26px;z-index:2;width:min(440px,calc(100% - 56px));display:flex;flex-direction:column;gap:10px}
-.line{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.legend{display:flex;flex-wrap:wrap;gap:6px}
-.sw{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--filet);background:rgba(12,8,9,.72);color:var(--ivoire);padding:7px 10px;font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase}
-.sw i{width:10px;height:10px;display:block}
-.sw[aria-pressed="false"]{color:var(--fumee);text-decoration:line-through}
-.sw[aria-pressed="false"] i{opacity:.25}
-.budget{display:flex;align-items:center;gap:10px;color:var(--fumee)}
-.budget input{accent-color:var(--rouge);flex:1 1 120px;min-width:0}
-.budget output{color:var(--ivoire);min-width:4ch;text-align:right}
-.finder{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--fumee)}
-.finder select{background:var(--noir);border:1px solid var(--filet);color:var(--ivoire);padding:7px 6px;font-family:var(--mono);font-size:.72rem;border-radius:0}
+/* ---------- Panneau ---------- */
+.panel{position:absolute;right:24px;top:20px;z-index:2;width:348px;max-height:calc(100% - 40px);overflow:auto;
+  background:rgba(251,249,244,.8);-webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2);
+  border:1px solid var(--filet);border-radius:24px;box-shadow:0 30px 70px -40px rgba(20,32,27,.45);padding:22px;display:flex;flex-direction:column;gap:18px}
+.where{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.84rem;font-weight:500}
+.where .cat{display:inline-flex;align-items:center;gap:7px;color:var(--doux);font-weight:400}
+.where .cat i{width:9px;height:9px;border-radius:50%;display:block}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big div{display:flex;flex-direction:column;gap:2px}
+.big span{font-size:.76rem;color:var(--doux)}
+.big b{font-weight:300;font-size:3.6rem;line-height:1;letter-spacing:-.05em;color:var(--sapin);font-variant-numeric:tabular-nums}
+.big .wide{grid-column:1/-1}
+.big .wide b{font-size:2.6rem}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--filet);border-bottom:1px solid var(--filet)}
+.facts div{padding:12px 0;display:flex;flex-direction:column;gap:1px}
+.facts div+div{padding-left:14px;border-left:1px solid var(--filet)}
+.facts b{font-weight:500;font-size:1.02rem;font-variant-numeric:tabular-nums}
+.facts span{font-size:.72rem;color:var(--doux)}
+.note{font-size:.86rem;color:var(--doux);min-height:3.9em}
+.cta{background:var(--sapin);color:var(--blanc);border:0;border-radius:999px;padding:14px 18px;font-weight:500;font-size:.95rem;width:100%}
+.cta:hover{background:var(--sapin-2)}
+.sub{background:none;border:0;padding:0;font-size:.84rem;color:var(--sapin);text-decoration:underline;text-underline-offset:3px;text-align:center}
+.msg{font-size:.76rem;color:var(--doux);min-height:1.2em;text-align:center}
+.group{display:flex;flex-direction:column;gap:10px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--creme-2);border-radius:12px;padding:3px}
+.seg button{border:0;background:transparent;border-radius:9px;padding:8px 6px;font-size:.82rem;font-weight:500;color:var(--doux)}
+.seg button[aria-pressed="true"]{background:var(--blanc);color:var(--encre);box-shadow:0 1px 3px rgba(20,32,27,.14)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--filet);background:transparent;border-radius:999px;padding:6px 11px 6px 9px;font-size:.78rem}
+.chip i{width:9px;height:9px;border-radius:50%;display:block}
+.chip[aria-pressed="false"]{color:var(--alu-2);text-decoration:line-through}
+.chip[aria-pressed="false"] i{background:var(--alu)!important}
+.budget{display:flex;align-items:center;gap:10px;font-size:.82rem;color:var(--doux)}
+.budget input{flex:1 1 90px;min-width:0;accent-color:var(--sapin)}
+.budget output{color:var(--encre);font-weight:500;min-width:3.6ch;text-align:right;font-variant-numeric:tabular-nums}
+.finder{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
+.finder #fLevel{grid-column:1/-1}
+.finder select{min-width:0;background:var(--blanc);border:1px solid var(--filet);border-radius:10px;padding:8px 6px;font-size:.8rem}
+.finder button{border:0;background:var(--encre);color:var(--blanc);border-radius:10px;padding:8px 12px;font-size:.8rem;font-weight:500}
 
 @media (max-width:900px){
-  .hall{height:auto;overflow:visible;display:flex;flex-direction:column}
-  .masthead{position:static;padding:22px 16px 14px;max-width:none}
-  .stagewrap{position:relative;inset:auto;height:62vh;min-height:380px;order:2}
-  .ticket{position:static;order:3;width:auto;margin:16px}
-  .console{position:static;order:4;width:auto;padding:0 16px 22px}
-  .viewbar{right:12px;bottom:12px}
-  .hint{display:none}
+  nav{padding:12px 16px}
+  .hero{height:auto;overflow:visible;display:flex;flex-direction:column;background:var(--creme)}
+  .intro{position:static;padding:8px 16px 14px;max-width:none}
+  .stage3d{position:relative;inset:auto;height:60vh;min-height:380px;order:2;background:radial-gradient(120% 90% at 50% 30%,var(--blanc),var(--creme-2))}
+  .panel{position:static;order:3;width:auto;max-height:none;margin:16px;overflow:visible}
+  .dock{left:12px;bottom:12px}
+  .dock .hint{display:none}
 }
 
-/* ---------- Le programme (papier) ---------- */
-.programme{background:var(--ivoire);color:var(--encre);padding:56px 28px 60px}
-.inner{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
-h2{font-size:clamp(2.2rem,5vw,4.2rem)}
-.programme .sub{font-style:italic;max-width:60ch}
-.bill{border-top:3px solid var(--encre)}
-.act{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:20px;align-items:center;padding:16px 0;border-bottom:1px solid var(--encre)}
-.act .day{font-family:var(--affiche);font-size:4.4rem;line-height:.9;color:var(--rouge);font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:8px}
-.act .day small{font-family:var(--mono);font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--encre)}
-.act h3{font-family:var(--affiche);font-weight:400;font-size:1.7rem;line-height:1;text-transform:uppercase;letter-spacing:.01em}
-.act .meta{margin-top:6px}
-.act .left{font-family:var(--mono);font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;border:1px solid var(--encre);padding:6px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
-@media (max-width:640px){.programme{padding:40px 16px}.act{grid-template-columns:96px minmax(0,1fr)}.act .day{font-size:3rem;flex-direction:column;gap:2px}.act .left{grid-column:2;justify-self:start}}
-.alert{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
-.alert input{flex:1 1 220px;min-width:0;background:transparent;border:0;border-bottom:2px solid var(--encre);padding:10px 2px;font-family:var(--mono);font-size:.9rem;color:var(--encre)}
-.alert input::placeholder{color:#7d7166}
-.alert .go{width:auto;padding:12px 22px}
-.programme :focus-visible{outline-color:var(--encre)}
+/* ---------- Sections ---------- */
+section.band{padding:88px 28px}
+.in{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:36px}
+.head{display:flex;flex-direction:column;gap:12px;max-width:62ch}
+.head p{color:var(--doux);font-size:1.05rem}
+.specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--filet)}
+.specs div{padding:26px 20px 0 0;display:flex;flex-direction:column;gap:8px}
+.specs b{font-weight:300;font-size:clamp(2.6rem,5vw,4.2rem);line-height:1;letter-spacing:-.05em;color:var(--sapin);font-variant-numeric:tabular-nums}
+.specs strong{font-weight:500}
+.specs span{color:var(--doux);font-size:.9rem}
+@media (max-width:820px){.specs{grid-template-columns:repeat(2,minmax(0,1fr))}section.band{padding:56px 16px}}
+.know{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.know article{background:var(--blanc);border:1px solid var(--filet);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:8px}
+.know h3{font-weight:500;font-size:1.02rem;letter-spacing:-.01em}
+.know p{color:var(--doux);font-size:.93rem}
+@media (max-width:820px){.know{grid-template-columns:minmax(0,1fr)}}
 
-/* ---------- La machinerie ---------- */
-.engine{padding:56px 28px 28px}
-.engine .inner{gap:26px}
-.engine h2{color:var(--rouge)}
-.engine .sub{font-style:italic;max-width:62ch;color:var(--ivoire)}
-.duo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px;align-items:start}
-@media (max-width:820px){.duo{grid-template-columns:minmax(0,1fr)}.engine{padding:40px 16px 20px}}
-.serp{border:1px solid var(--filet);padding:16px;display:flex;flex-direction:column;gap:5px}
-.serp .u{font-family:var(--mono);font-size:.7rem;color:var(--fumee);overflow-wrap:anywhere}
-.serp .t{font-size:1.25rem;line-height:1.25;font-weight:600;color:var(--or)}
-.serp .d{font-size:.95rem;color:var(--fumee)}
-.why{margin-top:14px;color:var(--fumee);font-size:.95rem}
-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.76rem}
-th,td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--filet);vertical-align:top;font-weight:400}
-thead th{color:var(--fumee);letter-spacing:.09em;text-transform:uppercase;font-size:.68rem;border-bottom-color:var(--ivoire)}
+.alu{background:linear-gradient(180deg,#e4e5e2,#d6d8d6)}
+.onsale{background:var(--sapin);color:var(--blanc);border-radius:24px;padding:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:24px;align-items:end}
+.onsale .eyebrow{color:var(--sauge)}
+.onsale h3{font-weight:300;font-size:clamp(1.5rem,2.6vw,2.1rem);letter-spacing:-.03em;line-height:1.1;margin:8px 0 6px}
+.onsale p{color:var(--sauge);font-size:.95rem}
+.alert{display:flex;flex-direction:column;gap:8px}
+.alert .row{display:flex;gap:8px}
+.alert input{flex:1 1 auto;min-width:0;border:1px solid rgba(251,249,244,.3);background:rgba(251,249,244,.08);color:var(--blanc);border-radius:999px;padding:12px 16px;font-size:.92rem}
+.alert input::placeholder{color:var(--sauge)}
+.alert button{border:0;background:var(--blanc);color:var(--sapin);border-radius:999px;padding:12px 18px;font-weight:500;font-size:.92rem;white-space:nowrap}
+.alert .msg{color:var(--sauge);text-align:left}
+.onsale :focus-visible{outline-color:var(--blanc)}
+@media (max-width:820px){.onsale{grid-template-columns:minmax(0,1fr)}.alert .row{flex-direction:column}}
+.shows{display:flex;flex-direction:column;border-top:1px solid rgba(20,32,27,.2)}
+.show{display:grid;grid-template-columns:190px minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid rgba(20,32,27,.14)}
+.show .d{color:var(--doux);font-size:.92rem;font-variant-numeric:tabular-nums}
+.show .n{font-size:1.25rem;font-weight:400;letter-spacing:-.02em}
+.show button{border:1px solid rgba(20,32,27,.3);background:transparent;border-radius:999px;padding:8px 14px;font-size:.82rem;font-weight:500}
+.show button:hover{background:var(--encre);color:var(--blanc)}
+@media (max-width:640px){.show{grid-template-columns:minmax(0,1fr) auto}.show .d{grid-column:1/-1}}
+.src{font-size:.82rem;color:var(--doux)}
+
+.duo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:start}
+@media (max-width:820px){.duo{grid-template-columns:minmax(0,1fr)}}
+.serp{background:var(--blanc);border:1px solid var(--filet);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:6px}
+.serp .u{font-size:.78rem;color:var(--doux);overflow-wrap:anywhere}
+.serp .t{font-size:1.2rem;font-weight:500;letter-spacing:-.015em;line-height:1.25;color:var(--sapin)}
+.serp .d{font-size:.9rem;color:var(--doux)}
+.why{margin-top:14px;color:var(--doux);font-size:.92rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:12px 12px 12px 0;border-bottom:1px solid var(--filet);font-weight:400;vertical-align:top}
+thead th{font-size:.76rem;color:var(--doux);font-weight:500}
+td.p{color:var(--doux);overflow-wrap:anywhere;font-size:.84rem}
 td.n,th.n{text-align:right;padding-right:0;font-variant-numeric:tabular-nums}
-td.p{overflow-wrap:anywhere;color:var(--fumee)}
-tfoot td{border-bottom:0;color:var(--or)}
-footer{padding:22px 28px 44px;color:var(--fumee)}
-footer p{max-width:1040px;margin:0 auto;font-style:italic;font-size:.95rem}
-@media (max-width:820px){footer{padding:16px 16px 40px}}
+tfoot td{border-bottom:0;font-weight:500}
+
+footer{padding:40px 28px 64px;border-top:1px solid var(--filet)}
+footer .in{gap:14px}
+footer h3{font-weight:500;font-size:.95rem}
+footer p,footer li{color:var(--doux);font-size:.88rem;max-width:80ch}
+footer ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+@media (max-width:820px){footer{padding:32px 16px 48px}}
+@media (prefers-reduced-motion:reduce){.intro{transition:none}}
 </style>
 </head>
 <body>
 
-<div class="strip">Démo · maquette schématique, non officielle · rangs, prix et programme sont des exemples · site indépendant de la salle</div>
+<nav>
+  <span class="brand">Plan de salle</span>
+  <span class="tag">Démo indépendante · maquette indicative, non officielle</span>
+</nav>
 
-<section class="hall" aria-label="Salle en 3D">
-  <div class="masthead">
-    <div class="mono">28 boulevard des Capucines · Paris 9<sup>e</sup> · métro Opéra, Madeleine</div>
-    <h1>Où s'asseoir <span>à l'Olympia</span></h1>
-    <p class="lede">Tournez la salle, choisissez un siège, asseyez-vous-y avant d'acheter.</p>
+<section class="hero" aria-label="Maquette 3D de la salle">
+  <div class="intro">
+    <span class="eyebrow">L'Olympia · 28 boulevard des Capucines, Paris 9<sup>e</sup></span>
+    <h1>Voyez la scène avant de réserver.</h1>
+    <p>Tournez la maquette, choisissez un fauteuil, asseyez-vous.</p>
   </div>
 
-  <div class="stagewrap">
-    <canvas id="gl" tabindex="0" aria-label="Salle en 3D. Flèches pour changer de siège, Entrée pour s'asseoir à la place choisie."></canvas>
-    <div class="nogl" id="nogl">La 3D n'est pas disponible dans ce navigateur. Le choix par rang et place reste utilisable.</div>
+  <div class="stage3d">
+    <canvas id="gl" tabindex="0" aria-label="Maquette 3D de la salle. Flèches pour changer de fauteuil, Entrée pour s'y asseoir."></canvas>
+    <div class="nogl" id="nogl">La 3D n'est pas disponible dans ce navigateur. Le choix par niveau, rang et place reste utilisable.</div>
     <div class="tip" id="tip"></div>
-    <div class="hint mono" id="hint">Glisser pour tourner · cliquer un siège · double-clic pour s'y asseoir</div>
-    <div class="viewbar">
-      <button type="button" class="key" id="back" hidden>← Retour à la salle</button>
-      <button type="button" class="key sq" id="zoomOut" aria-label="Dézoomer">−</button>
-      <button type="button" class="key sq" id="zoomIn" aria-label="Zoomer">+</button>
+    <div class="dock">
+      <button type="button" class="pill" id="back" hidden>← Vue d'ensemble</button>
+      <button type="button" class="pill round" id="zoomOut" aria-label="Dézoomer">−</button>
+      <button type="button" class="pill round" id="zoomIn" aria-label="Zoomer">+</button>
+      <span class="hint" id="hint">Glissez pour tourner · cliquez un fauteuil · double-clic pour vous y asseoir</span>
     </div>
   </div>
 
-  <aside class="ticket" aria-live="polite">
-    <div class="head mono"><span id="tLevel"></span><span class="cat" id="tCat"></span></div>
-    <div class="nums" id="tNums"></div>
-    <div class="tear"></div>
-    <div class="rows">
-      <div><span class="mono">Scène à</span><strong id="tDist"></strong></div>
-      <div><span class="mono">Note de vue</span><strong id="tScore"></strong></div>
-      <div><span class="mono">Prix d'exemple</span><strong id="tPrice"></strong></div>
+  <aside class="panel" aria-live="polite">
+    <div class="where"><span id="tLevel"></span><span class="cat" id="tCat"></span></div>
+    <div class="big" id="tNums"></div>
+    <div class="facts">
+      <div><b id="tDist"></b><span>de la scène</span></div>
+      <div><b id="tScore"></b><span>note de vue</span></div>
+      <div><b id="tPrice"></b><span>prix d'exemple</span></div>
     </div>
-    <p class="notes" id="tNotes"></p>
-    <div class="acts">
-      <button type="button" class="go" id="sit">Voir depuis cette place</button>
-      <button type="button" class="lnk mono" id="buy">Billets de cette catégorie ↗</button>
+    <p class="note" id="tNotes"></p>
+    <div class="group">
+      <button type="button" class="cta" id="sit">Voir depuis cette place</button>
+      <button type="button" class="sub" id="buy">Billets de cette catégorie ↗</button>
       <div class="msg" id="buyMsg"></div>
     </div>
+    <div class="group">
+      <div class="seg" role="group" aria-label="Configuration">
+        <button type="button" id="cfgAssis" aria-pressed="true">Orchestre assis</button>
+        <button type="button" id="cfgFosse" aria-pressed="false">Fosse debout</button>
+      </div>
+      <div class="seg" role="group" aria-label="Niveaux affichés">
+        <button type="button" id="lvAll" aria-pressed="true">Tous les niveaux</button>
+        <button type="button" id="lvOrch" aria-pressed="false">Orchestre seul</button>
+      </div>
+      <div class="chips" id="legend" role="group" aria-label="Catégories affichées"></div>
+      <div class="budget">
+        <label for="budget">Budget</label>
+        <input type="range" id="budget" min="35" max="95" step="1" value="95">
+        <output id="budgetOut" for="budget">95 €</output>
+      </div>
+      <form class="finder" id="finder" aria-label="Aller à une place précise">
+        <select id="fLevel" aria-label="Niveau"><option value="O">Orchestre</option><option value="M">Mezzanine</option><option value="B">Balcon</option></select>
+        <select id="fRow" aria-label="Rang"></select>
+        <select id="fSeat" aria-label="Place"></select>
+        <button type="submit">Aller</button>
+      </form>
+    </div>
   </aside>
+</section>
 
-  <div class="console">
-    <div class="line">
-      <button type="button" class="key" id="cfgAssis" aria-pressed="true">Tout assis</button>
-      <button type="button" class="key" id="cfgFosse" aria-pressed="false">Fosse debout</button>
-      <button type="button" class="key" id="mezz" aria-pressed="true">Mezzanine</button>
-      <button type="button" class="key" id="best">Meilleure place</button>
+<section class="band">
+  <div class="in">
+    <div class="head">
+      <h2>La salle en chiffres.</h2>
+      <p>Trois niveaux face à une scène frontale. En étage, chaque fauteuil est numéroté ; au sol, l'orchestre devient une fosse debout selon le spectacle.</p>
     </div>
-    <div class="legend" id="legend" role="group" aria-label="Catégories affichées"></div>
-    <div class="budget mono">
-      <label for="budget">Budget</label>
-      <input type="range" id="budget" min="35" max="95" step="1" value="95">
-      <output id="budgetOut" for="budget">95 €</output>
-      <span id="count"></span>
+    <div class="specs">
+      <div><b class="num">2 824</b><strong>places debout</strong><span>Jauge maximale, fosse au sol et étages assis.</span></div>
+      <div><b class="num">1 996</b><strong>places assises</strong><span>Maximum en tout assis ; 1 772 selon le montage.</span></div>
+      <div><b class="num">838</b><strong>fauteuils en étage</strong><span>302 en mezzanine, 522 au balcon, 14 en loges.</span></div>
+      <div><b class="num">23</b><strong>rangs en étage</strong><span>Mezzanine : rangs 1 à 7. Balcon : rangs 10 à 25.</span></div>
     </div>
-    <form class="finder mono" id="finder" aria-label="Aller à une place précise">
-      <select id="fLevel" aria-label="Niveau"><option value="O">Orchestre</option><option value="M">Mezzanine</option></select>
-      <label for="fRow">Rang</label><select id="fRow"></select>
-      <label for="fSeat">Place</label><select id="fSeat"></select>
-      <button type="submit" class="key">Aller</button>
-    </form>
+    <div class="know">
+      <article><h3>Un côté pair, un côté impair</h3><p>Les places 1 et 3 sont voisines, comme les places 2 et 4. La numérotation part du centre du rang vers les murs.</p></article>
+      <article><h3>Fauteuils roulants</h3><p>La salle recommande le 19<sup>e</sup> rang de l'orchestre quand il est assis, ou le premier rang du balcon, numéroté 10 sur le plan.</p></article>
+      <article><h3>La mezzanine se lève</h3><p>Sur certains concerts, les spectateurs de mezzanine se lèvent et masquent la vue des rangs situés juste derrière eux.</p></article>
+    </div>
   </div>
 </section>
 
-<section class="programme">
-  <div class="inner">
-    <h2>Prochaines mises en vente</h2>
-    <p class="sub">Spectacles fictifs, pour montrer le format. Les dates sont calculées à partir d'aujourd'hui.</p>
-    <div class="bill" id="bill"></div>
-    <form class="alert" id="alertForm">
-      <input type="email" id="alertMail" placeholder="votre@email.fr" aria-label="Adresse email pour les alertes" autocomplete="email">
-      <button type="submit" class="go">M'alerter à l'ouverture</button>
-    </form>
-    <div class="msg" id="alertMsg"></div>
+<section class="band alu">
+  <div class="in">
+    <div class="head">
+      <h2>À l'affiche.</h2>
+      <p>Le programme annoncé par la salle. Une alerte prévient à l'ouverture de chaque billetterie.</p>
+    </div>
+    <div class="onsale">
+      <div>
+        <span class="eyebrow">Billetterie · ouverture lundi 14 décembre 2026 à 11 h</span>
+        <h3>Cannibal Corpse + Deicide &amp; Kataklysm</h3>
+        <p>Concert le 22 septembre 2027 à 19 h.</p>
+      </div>
+      <form class="alert" id="alertForm">
+        <div class="row">
+          <input type="email" id="alertMail" placeholder="votre@email.fr" aria-label="Adresse email pour les alertes" autocomplete="email">
+          <button type="submit">M'alerter</button>
+        </div>
+        <div class="msg" id="alertMsg"></div>
+      </form>
+    </div>
+    <div class="shows" id="shows"></div>
+    <p class="src">Programme relevé sur olympiahall.com le 13 décembre 2026. Il peut avoir changé depuis.</p>
   </div>
 </section>
 
-<section class="engine">
-  <div class="inner">
-    <h2>Sous la scène</h2>
-    <p class="sub">Chaque rang devient une page que Google peut indexer. Celle de la place choisie ci-dessus ressemblerait à ceci.</p>
+<section class="band">
+  <div class="in">
+    <div class="head">
+      <h2>Une page par rang.</h2>
+      <p>Chaque rang de la maquette devient une page que Google peut indexer. Voici celle de la place choisie plus haut.</p>
+    </div>
     <div class="duo">
       <div>
         <div class="serp">
@@ -249,8 +302,19 @@ footer p{max-width:1040px;margin:0 auto;font-style:italic;font-size:.95rem}
   </div>
 </section>
 
-<footer><p>Pour passer de la maquette au réel : relever le plan officiel et les configurations par tournée, modéliser la vraie géométrie, brancher les liens du programme d'affiliation et l'envoi des alertes.</p></footer>
+<footer>
+  <div class="in">
+    <h3>Ce qui est réel, ce qui est estimé</h3>
+    <ul>
+      <li>Réel : les niveaux, les blocs de vente, les rangs de mezzanine (1 à 7) et de balcon (10 à 25), le nombre de fauteuils par bloc, les loges, la règle pair/impair, les jauges et le programme.</li>
+      <li>Estimé : le nombre de fauteuils dans chaque rang, la forme exacte des gradins, les dimensions, les hauteurs, et toute la disposition de l'orchestre assis, qui change selon le spectacle.</li>
+      <li>Exemples : les catégories, les prix et les notes de vue.</li>
+    </ul>
+    <p>Sources : <a href="https://www.olympiahall.com/faq/">FAQ</a> et <a href="https://www.olympiahall.com/accessibilite/">page accessibilité</a> de la salle, <a href="https://fr.wikipedia.org/wiki/Olympia_(Paris)">Wikipédia</a> pour les jauges, <a href="https://rocksound.fr/salles/olympia-paris/">Rock Sound</a> pour le plan de vente d'un concert de mars 2027. Site indépendant, sans lien avec L'Olympia.</p>
+  </div>
+</footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
 "use strict";
@@ -258,328 +322,444 @@ function $(id){return document.getElementById(id);}
 function fr(n,d){return n.toFixed(d==null?0:d).replace(".",",");}
 var REDUCED=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ================= Données d'exemple ================= */
+/* ================= Salle : données ================= */
 var CATS=[
-  {name:"Carré Or",price:89,css:"var(--or)",rgb:[0.86,0.65,0.27]},
-  {name:"Catégorie 1",price:69,css:"var(--rouge)",rgb:[0.86,0.09,0.17]},
-  {name:"Catégorie 2",price:52,css:"var(--rose)",rgb:[0.86,0.56,0.56]},
-  {name:"Catégorie 3",price:39,css:"var(--vin)",rgb:[0.50,0.15,0.24]}
+  {name:"Carré Or",price:89,hex:"#a88f55"},
+  {name:"Catégorie 1",price:69,hex:"#1c3a2e"},
+  {name:"Catégorie 2",price:52,hex:"#47785f"},
+  {name:"Catégorie 3",price:39,hex:"#7c9d89"}
 ];
-var PIT_PRICE=55, SW=0.52, AISLE=1.1, OVER_FROM=18;
-function orchY(z){return Math.max(0,Math.floor((z-2.75)/0.9))*0.06;}
-function mezzY(z){return 5.2+Math.max(0,Math.floor((z-18.55)/0.95))*0.42;}
+var PIT_PRICE=55, SW=0.52, HW=15.4, WING=[0.777,0.629], WROT=0.68;
+var LEVEL={O:"Orchestre",M:"Mezzanine",B:"Balcon",LP:"Loge, côté pair",LI:"Loge, côté impair"};
+var MEZ_N=[28,34,38,42,48,54,58];                                   /* 302 fauteuils, rangs 1 à 7 */
+var BAL_N=[26,29,32,33,33,33,33,33,33,33,34,34,34,34,34,34];        /* 522 fauteuils, rangs 10 à 25 */
+function slopeY(z){return z<=3?0:0.035*(z-3);}
+function mezHC(k){return 7.5+0.3186*k;}
+function mezZ(k){return 17.6+0.9*k;}
+function mezY(k){return 4.3+0.38*k;}
+function mezL(k){return Math.max(0.5,0.45+Math.ceil(MEZ_N[k]/2)*SW-mezHC(k)+0.5);}
+function balZ(j){return 25.4+0.9*j;}
+function balY(j){return 7.0+0.42*j;}
 
 var seats=[], rowsIndex={};
-function buildLevel(level,rows,blocks,z0,pitch,curve){
-  for(var r=0;r<rows;r++){
-    var b=blocks(r), n=b[0]+b[1]+b[2], x=-(n*SW+2*AISLE)/2+SW/2, num=1, list=[];
-    for(var bi=0;bi<3;bi++){
-      for(var s=0;s<b[bi];s++){
-        var z=z0+r*pitch+curve*x*x;
-        var o={level:level,row:r+1,num:num++,block:bi,x:x,z:z,fy:level==="O"?orchY(z):mezzY(z),i:seats.length};
-        seats.push(o);list.push(o);x+=SW;
-      }
-      x+=AISLE;
-    }
-    rowsIndex[level+(r+1)]=list;
-  }
+function add(level,row,num,x,y,z,rot){
+  var s={level:level,row:row,num:num,x:x,y:y,z:z,rot:rot||0,i:seats.length};
+  seats.push(s);(rowsIndex[level+row]=rowsIndex[level+row]||[]).push(s);return s;
 }
-buildLevel("O",30,function(r){return r<3?[6,18,6]:[9,18,9];},3.2,0.9,0.004);
-buildLevel("M",14,function(){return [11,22,11];},19,0.95,0.003);
+(function(){
+  var r,i,sg,n,half,s;
+  for(r=0;r<36;r++){                                               /* orchestre assis : 36 rangs, 1 161 fauteuils */
+    n=(r%4===1)?33:32;var z=3+r*0.85+(r>=18?1:0);
+    for(sg=-1;sg<=1;sg+=2){half=sg>0?Math.ceil(n/2):Math.floor(n/2);
+      for(i=0;i<half;i++)add("O",r+1,sg>0?2*i+1:2*i+2,sg*(0.6+(i+0.5)*SW),slopeY(z),z,0);}
+  }
+  for(r=0;r<7;r++){
+    for(sg=-1;sg<=1;sg+=2){half=sg>0?Math.ceil(MEZ_N[r]/2):Math.floor(MEZ_N[r]/2);
+      for(i=0;i<half;i++){
+        s=0.45+(i+0.5)*SW;var hc=mezHC(r);
+        if(s<=hc)add("M",r+1,sg>0?2*i+1:2*i+2,sg*s,mezY(r),mezZ(r),0);
+        else{var t=s-hc+0.12;add("M",r+1,sg>0?2*i+1:2*i+2,sg*(hc+WING[0]*t),mezY(r),mezZ(r)-WING[1]*t,sg*WROT);}
+      }}
+  }
+  for(r=0;r<16;r++){
+    for(sg=-1;sg<=1;sg+=2){half=sg>0?Math.ceil(BAL_N[r]/2):Math.floor(BAL_N[r]/2);
+      for(i=0;i<half;i++)add("B",10+r,sg>0?2*i+1:2*i+2,sg*(0.45+(i+0.5)*SW),balY(r),balZ(r),0);}
+  }
+  for(i=0;i<7;i++){add("LP","L",2*i+2,-14.25,4.3,11.4+i*0.64,-1.22);add("LI","L",2*i+1,14.25,4.3,11.4+i*0.64,1.22);}
+  Object.keys(rowsIndex).forEach(function(k){rowsIndex[k].sort(function(a,b){return a.x-b.x||a.z-b.z;});});
+})();
 seats.forEach(function(s){
-  var centre=s.block===1;
-  if(s.level==="O"){s.under=s.row>=OVER_FROM;s.cat=(centre&&s.row>=2&&s.row<=9)?0:s.row<=16?1:s.row<=24?2:3;}
-  else{s.under=false;s.cat=(centre&&s.row<=4)?1:s.row<=9?2:3;}
-  var h=s.level==="M"?s.fy-1.1:0;
-  s.dist=Math.sqrt(s.z*s.z+s.x*s.x+h*h);
-  s.angle=Math.atan2(Math.abs(s.x),s.z)*180/Math.PI;
-  var sc=10-Math.max(0,s.dist-9)*0.13-s.angle*0.055;
+  var c=Math.abs(s.x)<5;
+  if(s.level==="O"){s.under=s.z>17;s.cat=(c&&s.row>=3&&s.row<=12)?0:s.row<=18?1:s.row<=28?2:3;}
+  else if(s.level==="M"){s.cat=(c&&s.row<=2)?0:s.row<=4?1:2;}
+  else if(s.level==="B"){s.cat=s.row<=15?2:3;}
+  else s.cat=1;
+  var dh=Math.hypot(s.x,s.z), h=s.y+1.16-2.6;
+  s.dist=Math.hypot(dh,h);s.dh=dh;
+  s.angle=Math.atan2(Math.abs(s.x),Math.max(0.5,s.z))*180/Math.PI;
+  var sc=10-Math.max(0,s.dist-9)*0.1-s.angle*0.055;
   if(s.z<5.5)sc-=(5.5-s.z)*0.55;
-  if(s.under)sc-=0.6;
+  if(s.under)sc-=s.z>25?1:0.6;
   if(s.level==="M"&&s.row<=3)sc+=0.9;
   s.score=Math.max(3.5,Math.min(9.8,sc));
   s.price=CATS[s.cat].price;
 });
 
 /* ================= État ================= */
-var state={fosse:false,mezz:true,cats:[true,true,true,true],budget:95,sel:null,pit:null,hover:null,mode:"salle"};
-function visible(s){
-  return state.cats[s.cat]&&s.price<=state.budget&&!(state.fosse&&s.level==="O")&&!(s.level==="M"&&!state.mezz);
+var state={fosse:false,upper:true,cats:[true,true,true,true],budget:95,sel:null,pit:null,hover:null,mode:"salle"};
+function shown(s){return s.level==="O"?!state.fosse:state.upper;}
+function visible(s){return shown(s)&&state.cats[s.cat]&&s.price<=state.budget;}
+
+/* ================= Panneau ================= */
+function sideName(s){return s.x<0?"côté pair":"côté impair";}
+function setPanelSeat(s){
+  var c=CATS[s.cat];
+  $("tLevel").textContent=LEVEL[s.level];
+  $("tCat").innerHTML='<i style="background:'+c.hex+'"></i>'+c.name;
+  $("tNums").innerHTML=(s.row==="L"?'<div><span>Loge</span><b>'+(s.level==="LP"?"P":"I")+'</b></div>':'<div><span>Rang</span><b>'+s.row+'</b></div>')+'<div><span>Place</span><b>'+s.num+'</b></div>';
+  $("tDist").textContent=fr(s.dist)+" m";
+  $("tScore").textContent=fr(s.score,1)+" / 10";
+  $("tPrice").textContent=s.price+" €";
+  var n=["Place "+sideName(s)+", à "+fr(s.angle)+"° de l'axe de la scène."];
+  if(s.level==="O"&&s.z<5.5)n.push("Très près : on lève la tête.");
+  if(s.under)n.push(s.z>25?"Sous le balcon, le haut de la scène est coupé.":"Sous la mezzanine, le haut du décor peut être coupé.");
+  if(s.level==="M"&&s.row<=3)n.push("Vue dégagée par-dessus l'orchestre.");
+  if(s.level==="M"&&s.rot)n.push("Retour latéral : on regarde la scène de biais.");
+  if(s.level==="B"&&s.row===10)n.push("Premier rang du balcon, recommandé par la salle aux fauteuils roulants.");
+  if(s.level==="B"&&s.row>18)n.push("Vue d'ensemble, visages peu lisibles sans écran.");
+  if(s.level==="O"&&s.row===19)n.push("Rang recommandé par la salle aux fauteuils roulants.");
+  if(s.level==="O")n.push("Disposition de l'orchestre indicative.");
+  $("tNotes").textContent=n.slice(0,3).join(" ");
+  $("buy").textContent="Billets en "+c.name+" ↗";
+  var lv=s.level==="O"?"orchestre":s.level==="M"?"mezzanine":s.level==="B"?"balcon":"loges";
+  $("sUrl").textContent="exemple.fr › salles › olympia-paris › "+lv+(s.row==="L"?"":" › rang-"+s.row);
+  $("sTitle").textContent=s.row==="L"?"Les loges de l'Olympia : quelle vue sur la scène ?":"Vue depuis le rang "+s.row+" "+(s.level==="O"?"de l'orchestre":s.level==="M"?"de la mezzanine":"du balcon")+" à l'Olympia";
+  $("sDesc").textContent="À environ "+fr(s.dist)+" m de la scène"+(s.under?", sous l'étage":"")+". Vue en 3D depuis chaque fauteuil du rang, côté pair et côté impair, catégorie de prix et billets des prochains concerts.";
+}
+function setPanelPit(p){
+  $("tLevel").textContent="Fosse debout";
+  $("tCat").innerHTML='<i style="background:var(--sapin)"></i>Placement libre';
+  $("tNums").innerHTML='<div class="wide"><span>Votre position</span><b>'+fr(p.z)+' m du bord de scène</b></div>';
+  $("tDist").textContent=fr(Math.hypot(p.x,p.z))+" m";
+  $("tScore").textContent="variable";
+  $("tPrice").textContent=PIT_PRICE+" €";
+  $("tNotes").textContent="Cliquez ailleurs dans la fosse pour vous déplacer. La vue réelle dépend de votre taille et de l'heure d'arrivée.";
+  $("buy").textContent="Billets en fosse ↗";
+  $("sUrl").textContent="exemple.fr › salles › olympia-paris › fosse-ou-mezzanine";
+  $("sTitle").textContent="Fosse ou mezzanine à l'Olympia : que choisir ?";
+  $("sDesc").textContent="Fosse debout en placement libre ou étage assis et numéroté : distance à la scène, vue en 3D et écart de prix pour décider avant d'acheter.";
 }
 
-/* ================= Mathématiques ================= */
-function sub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
-function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
-function norm(a){var l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];}
-function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
-function persp(fov,asp,n,f){var t=1/Math.tan(fov/2),m=new Float32Array(16);m[0]=t/asp;m[5]=t;m[10]=(f+n)/(n-f);m[11]=-1;m[14]=2*f*n/(n-f);return m;}
-function lookAt(e,t){
-  var f=norm(sub(t,e)),r=norm(cross(f,[0,1,0])),u=cross(r,f),m=new Float32Array(16);
-  m[0]=r[0];m[4]=r[1];m[8]=r[2];m[12]=-dot(r,e);
-  m[1]=u[0];m[5]=u[1];m[9]=u[2];m[13]=-dot(u,e);
-  m[2]=-f[0];m[6]=-f[1];m[10]=-f[2];m[14]=dot(f,e);m[15]=1;return m;
+/* ================= Trois dimensions ================= */
+var canvas=$("gl"), T=window.THREE, renderer=null, scene, camera, ray, need=true, W=1, H=1;
+var meshes={}, upGroup, pitGroup, crowd, crowdData=[], marker, occluders=[], pitPlane;
+var orbit={az:0.9,pol:0.78,rad:88}, TARGET=[0,3.5,16.5], STAGE=[0,3.2,-3];
+var view={yaw:0,pitch:0,fov:60}, cam={pos:[0,0,0],tgt:[0,0,0],fov:30}, tween=null;
+
+function lin(hex){return new T.Color(hex).convertSRGBToLinear();}
+function merge(list){
+  var pos=[],nor=[];
+  list.forEach(function(g){var q=g.index?g.toNonIndexed():g,p=q.attributes.position.array,n=q.attributes.normal.array,i;for(i=0;i<p.length;i++){pos.push(p[i]);nor.push(n[i]);}});
+  var o=new T.BufferGeometry();o.setAttribute("position",new T.Float32BufferAttribute(pos,3));o.setAttribute("normal",new T.Float32BufferAttribute(nor,3));return o;
 }
-function mul(a,b){var o=new Float32Array(16);for(var c=0;c<4;c++)for(var r=0;r<4;r++){o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];}return o;}
-function rayBox(o,d,mn,mx){
-  var t0=0,t1=1e9;
-  for(var i=0;i<3;i++){
-    if(Math.abs(d[i])<1e-9){if(o[i]<mn[i]||o[i]>mx[i])return Infinity;continue;}
-    var a=(mn[i]-o[i])/d[i],b=(mx[i]-o[i])/d[i];if(a>b){var t=a;a=b;b=t;}
-    if(a>t0)t0=a;if(b<t1)t1=b;if(t0>t1)return Infinity;
+function extrudeX(shape,width,bevel){            /* profil (avant, hauteur) extrudé sur la largeur du siège */
+  var g=new T.ExtrudeGeometry(shape,{depth:width,bevelEnabled:!!bevel,bevelThickness:bevel||0,bevelSize:bevel||0,bevelSegments:2,curveSegments:6});
+  g.rotateY(Math.PI/2);return g;
+}
+function seatGeometries(){
+  var p=new T.Shape();                           /* assise et dossier d'un seul trait */
+  p.moveTo(0.40,0.37);p.lineTo(0.00,0.35);p.quadraticCurveTo(-0.09,0.35,-0.11,0.43);
+  p.lineTo(-0.21,0.93);p.quadraticCurveTo(-0.22,1.0,-0.16,1.0);p.quadraticCurveTo(-0.11,1.0,-0.10,0.94);
+  p.lineTo(-0.03,0.54);p.quadraticCurveTo(-0.01,0.48,0.05,0.48);p.lineTo(0.36,0.47);
+  p.quadraticCurveTo(0.44,0.465,0.44,0.42);p.quadraticCurveTo(0.44,0.37,0.40,0.37);
+  var up=extrudeX(p,0.40,0.022);up.translate(-0.20,0,0);
+  var b=new T.Shape();                           /* flasque latéral en aluminium */
+  b.moveTo(-0.15,0);b.lineTo(0.27,0);b.lineTo(0.33,0.57);b.quadraticCurveTo(0.335,0.63,0.27,0.635);
+  b.lineTo(-0.13,0.67);b.quadraticCurveTo(-0.21,0.675,-0.205,0.60);b.lineTo(-0.15,0);
+  var l=extrudeX(b,0.026,0.006);l.translate(-0.258,0,0);
+  var r=extrudeX(b,0.026,0.006);r.translate(0.232,0,0);
+  return {up:up,frame:merge([l,r])};
+}
+function pawn(){
+  var pts=[[0,0],[0.17,0],[0.2,0.5],[0.19,1.18],[0.15,1.38],[0.07,1.47],[0.06,1.5],[0.115,1.55],[0.13,1.64],[0.105,1.74],[0,1.78]].map(function(a){return new T.Vector2(a[0],a[1]);});
+  return new T.LatheGeometry(pts,18);
+}
+function box(w,h,d,x,y,z,mat,opt){
+  var m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=!(opt&&opt.noCast);m.receiveShadow=true;
+  if(opt&&opt.ry)m.rotation.y=opt.ry;return m;
+}
+function slab(points,thick,top,mat){             /* contour en plan (x,z) extrudé vers le bas */
+  var sh=new T.Shape(points.map(function(p){return new T.Vector2(p[0],p[1]);}));
+  var g=new T.ExtrudeGeometry(sh,{depth:thick,bevelEnabled:false});g.rotateX(Math.PI/2);
+  var m=new T.Mesh(g,mat);m.position.y=top;m.castShadow=true;m.receiveShadow=true;return m;
+}
+function rail(points,mat){
+  var path=new T.CurvePath(),i;
+  for(i=0;i<points.length-1;i++)path.add(new T.LineCurve3(new T.Vector3(points[i][0],points[i][1],points[i][2]),new T.Vector3(points[i+1][0],points[i+1][1],points[i+1][2])));
+  var m=new T.Mesh(new T.TubeGeometry(path,points.length*6,0.04,8,false),mat);m.castShadow=true;return m;
+}
+function mezPts(k,o){
+  var hc=mezHC(k)+0.354*o,z=mezZ(k)+o,L=mezL(k);
+  return [[-(hc+WING[0]*L),z-WING[1]*L],[-hc,z],[hc,z],[hc+WING[0]*L,z-WING[1]*L]];
+}
+
+function buildScene(){
+  scene=new T.Scene();
+  var M={
+    shell:new T.MeshStandardMaterial({color:0xf3eee2,roughness:.95,side:T.BackSide}),
+    cream:new T.MeshStandardMaterial({color:0xf1ebde,roughness:.9}),
+    floor:new T.MeshStandardMaterial({color:0xdcd8cd,roughness:.95}),
+    alu:new T.MeshStandardMaterial({color:0xc8cccf,roughness:.32,metalness:.92}),
+    deck:new T.MeshStandardMaterial({color:0x1b2a23,roughness:.55}),
+    velvet:new T.MeshStandardMaterial({color:0x1c3a2e,roughness:1,side:T.DoubleSide}),
+    seat:new T.MeshStandardMaterial({color:0xffffff,roughness:.82}),
+    pawn:new T.MeshStandardMaterial({color:0xb7bcbf,roughness:.6,metalness:.25}),
+    frame:new T.MeshStandardMaterial({color:0x7d8487,roughness:.5,metalness:.7}),
+    artist:new T.MeshStandardMaterial({color:0x1b2a23,roughness:.6}),
+    pit:new T.MeshStandardMaterial({color:0x9fb5a6,roughness:1,transparent:true,opacity:.55}),
+    copper:new T.MeshStandardMaterial({color:0xc4622d,roughness:.4,metalness:.3,emissive:0xc4622d,emissiveIntensity:.35})
+  };
+  /* lumière : une maquette sous une grande fenêtre */
+  scene.add(new T.HemisphereLight(0xffffff,0xcfc8b8,.34));
+  var sun=new T.DirectionalLight(0xfff3df,1.15);sun.position.set(-26,58,34);sun.target.position.set(0,0,16);
+  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+  var sc=sun.shadow.camera;sc.left=-34;sc.right=34;sc.top=34;sc.bottom=-34;sc.near=10;sc.far=140;
+  sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.04;sun.shadow.radius=3;
+  scene.add(sun);scene.add(sun.target);
+  var fill=new T.DirectionalLight(0xe6f0ea,.18);fill.position.set(30,20,-10);scene.add(fill);
+  var spot=new T.SpotLight(0xfff0d8,.55,40,.7,.6,1.2);spot.position.set(0,14,6);spot.target.position.set(0,1,-4);scene.add(spot);scene.add(spot.target);
+  try{
+    var pm=new T.PMREMGenerator(renderer),es=new T.Scene();
+    es.add(new T.Mesh(new T.SphereGeometry(40,24,12),new T.MeshBasicMaterial({color:0xcfc9bb,side:T.BackSide})));
+    var lp=new T.Mesh(new T.PlaneGeometry(50,50),new T.MeshBasicMaterial({color:0xffffff}));lp.position.y=30;lp.rotation.x=Math.PI/2;es.add(lp);
+    scene.environment=pm.fromScene(es,0.04).texture;pm.dispose();
+    Object.keys(M).forEach(function(k){M[k].envMapIntensity=k==="alu"?0.9:k==="copper"?0.6:k==="frame"?0.4:0.22;});
+  }catch(e){}
+
+  /* enveloppe : seules les faces intérieures existent, on voit donc dedans depuis l'extérieur */
+  var shell=new T.Mesh(new T.BoxGeometry(HW*2,17.5,51.2),M.shell);shell.position.set(0,8.75,15.1);shell.receiveShadow=true;scene.add(shell);
+  var i,k,j,sg;
+  for(i=0;i<14;i++)for(sg=-1;sg<=1;sg+=2){var fin=new T.Mesh(new T.PlaneGeometry(0.34,17.5),M.alu);fin.position.set(sg*(HW-0.02),8.75,-6+i*3.4);fin.rotation.y=-sg*Math.PI/2;scene.add(fin);}
+  /* sol de l'orchestre, en pente douce */
+  var wp=new T.Shape();wp.moveTo(3,0);wp.lineTo(34.8,slopeY(34.8));wp.lineTo(34.8,0);wp.lineTo(3,0);
+  var wg=new T.ExtrudeGeometry(wp,{depth:HW*2,bevelEnabled:false});wg.rotateY(-Math.PI/2);wg.translate(HW,0,0);
+  var wedge=new T.Mesh(wg,M.floor);wedge.receiveShadow=true;scene.add(wedge);occluders.push(wedge);
+  var rear=box(HW*2,6.3,5.4,0,3.15,37.5,M.cream);scene.add(rear);occluders.push(rear);
+
+  /* scène */
+  var ds=new T.Shape();ds.moveTo(-11,-10.4);ds.lineTo(11,-10.4);ds.lineTo(11,0);ds.quadraticCurveTo(0,2.3,-11,0);ds.lineTo(-11,-10.4);
+  var dg=new T.ExtrudeGeometry(ds,{depth:1.15,bevelEnabled:false});dg.rotateX(Math.PI/2);
+  var deck=new T.Mesh(dg,M.deck);deck.position.y=1.15;deck.castShadow=true;deck.receiveShadow=true;scene.add(deck);occluders.push(deck);
+  var lipS=new T.Shape();lipS.moveTo(-11,0);lipS.quadraticCurveTo(0,2.3,11,0);lipS.lineTo(11,-0.06);lipS.quadraticCurveTo(0,2.24,-11,-0.06);
+  var lipG=new T.ExtrudeGeometry(lipS,{depth:0.05,bevelEnabled:false});lipG.rotateX(Math.PI/2);
+  var lip=new T.Mesh(lipG,M.alu);lip.position.y=1.2;scene.add(lip);
+  scene.add(box(HW-9.2,17.5,0.7,-(HW+9.2)/2,8.75,-0.75,M.cream));scene.add(box(HW-9.2,17.5,0.7,(HW+9.2)/2,8.75,-0.75,M.cream));
+  scene.add(box(18.4,7.3,0.7,0,13.85,-0.75,M.cream));
+  scene.add(box(0.12,9.05,0.76,-9.2,5.68,-0.75,M.alu));scene.add(box(0.12,9.05,0.76,9.2,5.68,-0.75,M.alu));scene.add(box(18.5,0.12,0.76,0,10.2,-0.75,M.alu));
+  function curtain(w,h,folds){
+    var g=new T.PlaneGeometry(w,h,folds*8,1),p=g.attributes.position,q;
+    for(q=0;q<p.count;q++){var u=(p.getX(q)/w+0.5)*folds*Math.PI*2;p.setZ(q,Math.sin(u)*0.16+Math.sin(u*2.3)*0.05);}
+    g.computeVertexNormals();var m=new T.Mesh(g,M.velvet);m.castShadow=true;m.receiveShadow=true;return m;
   }
-  return t0;
+  var cl=curtain(3.4,9,7);cl.position.set(-7.5,5.65,-1.5);scene.add(cl);
+  var cr=curtain(3.4,9,7);cr.position.set(7.5,5.65,-1.5);scene.add(cr);
+  var pel=curtain(18.4,1.5,30);pel.position.set(0,9.4,-1.3);scene.add(pel);
+  var bg=new T.PlaneGeometry(19,10,1,12),bc=[],bp=bg.attributes.position,c0=lin("#f7f1e3"),c1=lin("#b9cabd");
+  for(i=0;i<bp.count;i++){var t=(bp.getY(i)+5)/10,cc=c1.clone().lerp(c0,Math.pow(1-t,1.4));bc.push(cc.r,cc.g,cc.b);}
+  bg.setAttribute("color",new T.Float32BufferAttribute(bc,3));
+  var back=new T.Mesh(bg,new T.MeshBasicMaterial({vertexColors:true}));back.position.set(0,6.1,-10);scene.add(back);
+  var pg=pawn();
+  [[0,-2.2],[-3.8,-4.6],[3.8,-4.6],[0,-7]].forEach(function(a,q){
+    var base=1.15+(q===3?0.45:0);
+    if(q===3){var rs=new T.Mesh(new T.CylinderGeometry(1.9,1.9,0.45,40),M.alu);rs.position.set(0,1.375,-7);rs.castShadow=true;rs.receiveShadow=true;scene.add(rs);}
+    var f=new T.Mesh(pg,M.artist);f.position.set(a[0],base,a[1]);f.castShadow=true;scene.add(f);
+  });
+
+  /* étages */
+  upGroup=new T.Group();scene.add(upGroup);
+  for(k=0;k<7;k++){
+    var a=mezPts(k,k===0?-0.8:-0.4),b=mezPts(k,0.52).reverse();
+    var tier=slab(a.concat(b),0.62,mezY(k),M.cream);upGroup.add(tier);occluders.push(tier);
+  }
+  var front=[],top=[];
+  for(k=6;k>=1;k--){var pL=mezPts(k,-0.4)[0];front.push([pL[0],pL[1],mezY(k)]);}
+  var f0=mezPts(0,-0.8);front.push([f0[0][0],f0[0][1],mezY(0)],[f0[1][0],f0[1][1],mezY(0)],[f0[2][0],f0[2][1],mezY(0)],[f0[3][0],f0[3][1],mezY(0)]);
+  for(k=1;k<=6;k++){var pR=mezPts(k,-0.4)[3];front.push([pR[0],pR[1],mezY(k)]);}
+  for(i=0;i<front.length-1;i++){
+    var A=front[i],B=front[i+1],dx=B[0]-A[0],dz=B[1]-A[1],len=Math.hypot(dx,dz),y0=Math.min(A[2],B[2])-0.62,y1=Math.max(A[2],B[2])+0.74;
+    var wl=box(len+0.14,y1-y0,0.14,(A[0]+B[0])/2,(y0+y1)/2,(A[1]+B[1])/2,M.cream,{ry:-Math.atan2(dz,dx)});upGroup.add(wl);occluders.push(wl);
+  }
+  front.forEach(function(p,q){var y=p[2]+0.8;if(q>0&&q<front.length-1)y=Math.max(p[2],front[q+(q<front.length/2?-1:1)][2])+0.8;top.push([p[0],y,p[1]]);});
+  upGroup.add(rail(top,M.alu));
+  var aisle=box(mezHC(6)*2+1.2,0.62,1.5,0,mezY(6)-0.31,24.3,M.cream);upGroup.add(aisle);occluders.push(aisle);
+  for(j=0;j<16;j++){
+    var w=BAL_N[j]*SW+2.6,z=balZ(j),fy=balY(j),bot=z>34.3?6.3:fy-0.72;
+    var tj=box(w,fy-bot,0.9,0,(fy+bot)/2,z+0.07,M.cream);upGroup.add(tj);occluders.push(tj);
+    for(sg=-1;sg<=1;sg+=2)upGroup.add(box(0.12,0.95,0.9,sg*(w/2-0.06),fy+0.47,z+0.07,M.cream));
+  }
+  var bw=BAL_N[0]*SW+2.6,bf=box(bw,1.5,0.14,0,balY(0)+0.05,balZ(0)-0.45,M.cream);upGroup.add(bf);occluders.push(bf);
+  upGroup.add(rail([[-bw/2,balY(0)+0.86,balZ(0)-0.45],[bw/2,balY(0)+0.86,balZ(0)-0.45]],M.alu));
+  for(sg=-1;sg<=1;sg+=2){
+    var lg=box(1.7,0.3,5.2,sg*14.35,4.15,13.3,M.cream);upGroup.add(lg);occluders.push(lg);
+    upGroup.add(box(0.12,1.05,5.2,sg*13.55,4.55,13.3,M.cream));
+    upGroup.add(rail([[sg*13.55,5.12,10.7],[sg*13.55,5.12,15.9]],M.alu));
+  }
+
+  /* fauteuils */
+  var sgeo=seatGeometries(),d=new T.Object3D();
+  ["O","U"].forEach(function(key){
+    var list=seats.filter(function(s){return key==="O"?s.level==="O":s.level!=="O";});
+    var up=new T.InstancedMesh(sgeo.up,M.seat,list.length),frm=new T.InstancedMesh(sgeo.frame,M.frame,list.length);
+    list.forEach(function(s,q){
+      s.mesh=up;s.slot=q;d.position.set(s.x,s.y,s.z);d.rotation.set(0,s.rot,0);d.updateMatrix();
+      up.setMatrixAt(q,d.matrix);frm.setMatrixAt(q,d.matrix);up.setColorAt(q,new T.Color(1,1,1));
+    });
+    up.castShadow=frm.castShadow=true;up.receiveShadow=true;up.frustumCulled=frm.frustumCulled=false;
+    meshes[key]={up:up,frame:frm,list:list};
+    (key==="O"?scene:upGroup).add(up);(key==="O"?scene:upGroup).add(frm);
+  });
+
+  /* fosse */
+  pitGroup=new T.Group();pitGroup.visible=false;scene.add(pitGroup);
+  var qg=new T.BufferGeometry(),x0=-9.5,x1=9.5,z0=2.4,z1=34.2;
+  qg.setAttribute("position",new T.Float32BufferAttribute([x0,slopeY(z0)+.03,z0,x0,slopeY(z1)+.03,z1,x1,slopeY(z1)+.03,z1,x0,slopeY(z0)+.03,z0,x1,slopeY(z1)+.03,z1,x1,slopeY(z0)+.03,z0],3));
+  qg.computeVertexNormals();var pitMesh=new T.Mesh(qg,M.pit);pitMesh.receiveShadow=true;pitGroup.add(pitMesh);
+  pitPlane=new T.Plane().setFromCoplanarPoints(new T.Vector3(x0,slopeY(z0),z0),new T.Vector3(x0,slopeY(z1),z1),new T.Vector3(x1,slopeY(z1),z1));
+  var s=11;function rnd(){s=(s*1664525+1013904223)%4294967296;return s/4294967296;}
+  for(i=0;i<520;i++)crowdData.push({x:(rnd()*2-1)*9.2,z:2.6+31*Math.pow(rnd(),1.45),k:0.84+rnd()*0.13,r:rnd()*6.28});
+  crowd=new T.InstancedMesh(pg,M.pawn,crowdData.length);crowd.castShadow=true;crowd.receiveShadow=true;crowd.frustumCulled=false;pitGroup.add(crowd);
+
+  /* repère de la place choisie */
+  marker=new T.Group();
+  var stem=new T.Mesh(new T.CylinderGeometry(0.035,0.035,5,8),M.copper);stem.position.y=3.7;marker.add(stem);
+  var head=new T.Mesh(new T.SphereGeometry(0.28,20,14),M.copper);head.position.y=6.3;marker.add(head);
+  scene.add(marker);
 }
 
-/* ================= Caméra ================= */
-var TARGET=[0,2.2,13.5], STAGE=[0,3.2,-3];
-var orbit={az:0.62,pol:0.9,rad:60};
-var view={yaw:0,pitch:0,fov:62};
-var cam={pos:[0,0,0],tgt:[0,0,0],fov:36,shift:0};
-var tween=null;
+function placeCrowd(){
+  var d=new T.Object3D(),e=state.pit;
+  crowdData.forEach(function(p,q){
+    var hide=e&&Math.hypot(p.x-e.x,p.z-e.z)<2.1;
+    d.position.set(p.x,slopeY(p.z),p.z);d.rotation.set(0,p.r,0);d.scale.setScalar(hide?0.0001:p.k);d.updateMatrix();crowd.setMatrixAt(q,d.matrix);
+  });
+  crowd.instanceMatrix.needsUpdate=true;
+}
+var COL={dim:null,sel:null,cats:null};
+function paint(s){
+  var c;
+  if(s===state.sel&&!state.pit)c=COL.sel;
+  else if(!(state.cats[s.cat]&&s.price<=state.budget))c=COL.dim;
+  else{c=COL.cats[s.cat];if(s===state.hover)c=c.clone().lerp(COL.hov,0.55);}
+  s.mesh.setColorAt(s.slot,c);s.mesh.instanceColor.needsUpdate=true;
+}
+function paintAll(){seats.forEach(paint);need=true;}
+function refresh(structure){
+  if(!renderer)return;
+  meshes.O.up.visible=meshes.O.frame.visible=!state.fosse;
+  upGroup.visible=state.upper;pitGroup.visible=state.fosse;
+  var q=state.pit?{x:state.pit.x,y:slopeY(state.pit.z),z:state.pit.z}:state.sel;
+  marker.visible=state.mode==="salle"&&!!q&&(state.pit||shown(state.sel));
+  if(q)marker.position.set(q.x,q.y,q.z);
+  if(structure){if(state.fosse)placeCrowd();renderer.shadowMap.needsUpdate=true;}
+  need=true;
+}
+
+/* ---------- caméra ---------- */
 function orbitPose(){
   var sp=Math.sin(orbit.pol),cp=Math.cos(orbit.pol);
-  return {pos:[TARGET[0]+orbit.rad*sp*Math.sin(orbit.az),TARGET[1]+orbit.rad*cp,TARGET[2]+orbit.rad*sp*Math.cos(orbit.az)],tgt:TARGET.slice(),fov:36};
+  return {pos:[TARGET[0]+orbit.rad*sp*Math.sin(orbit.az),TARGET[1]+orbit.rad*cp,TARGET[2]+orbit.rad*sp*Math.cos(orbit.az)],tgt:TARGET.slice(),fov:30};
 }
 function eye(){
-  if(state.pit)return [state.pit.x,orchY(state.pit.z)+1.72,state.pit.z];
-  var s=state.sel;return [s.x,s.fy+1.17,s.z-0.05];
+  if(state.pit)return [state.pit.x,slopeY(state.pit.z)+1.76,state.pit.z];
+  var s=state.sel;return [s.x-Math.sin(s.rot)*0.05,s.y+1.17,s.z-Math.cos(s.rot)*0.05];
 }
 function aim(){
   var e=eye(),dx=STAGE[0]-e[0],dy=STAGE[1]-e[1],dz=STAGE[2]-e[2];
-  view.yaw=Math.atan2(dx,-dz);view.pitch=Math.atan2(dy,Math.hypot(dx,dz));view.fov=62;
+  view.yaw=Math.atan2(dx,-dz);view.pitch=Math.atan2(dy,Math.hypot(dx,dz));view.fov=60;
 }
 function seatPose(){
   var e=eye(),cp=Math.cos(view.pitch);
   return {pos:e,tgt:[e[0]+Math.sin(view.yaw)*cp*10,e[1]+Math.sin(view.pitch)*10,e[2]-Math.cos(view.yaw)*cp*10],fov:view.fov};
 }
-function goal(){var g=state.mode==="salle"?orbitPose():seatPose();g.shift=(state.mode==="salle"&&W>900)?0.03:0;return g;}
+function goal(){return state.mode==="salle"?orbitPose():seatPose();}
 function fly(ms,from){
   if(REDUCED||!ms){tween=null;need=true;return;}
-  tween={from:from||{pos:cam.pos.slice(),tgt:cam.tgt.slice(),fov:cam.fov,shift:cam.shift},t0:performance.now(),ms:ms};need=true;
+  tween={from:from||{pos:cam.pos.slice(),tgt:cam.tgt.slice(),fov:cam.fov},t0:performance.now(),ms:ms};need=true;
 }
 function updateCam(now){
-  var g=goal();
+  var g=goal(),moving=false,i;
   if(tween){
     var k=Math.min(1,(now-tween.t0)/tween.ms),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,f=tween.from;
-    for(var i=0;i<3;i++){cam.pos[i]=f.pos[i]+(g.pos[i]-f.pos[i])*e;cam.tgt[i]=f.tgt[i]+(g.tgt[i]-f.tgt[i])*e;}
-    cam.fov=f.fov+(g.fov-f.fov)*e;cam.shift=f.shift+(g.shift-f.shift)*e;
-    if(k>=1)tween=null;
-    return true;
-  }
-  cam.pos=g.pos;cam.tgt=g.tgt;cam.fov=g.fov;cam.shift=g.shift;return false;
-}
-
-/* ================= Scène : tout est fait de boîtes ================= */
-var STRIDE=11, inst=new Float32Array(9000*STRIDE), count=0, occluders=[];
-function box(cx,cy,cz,sx,sy,sz,c,em,flag){
-  var o=count*STRIDE;inst[o]=cx;inst[o+1]=cy;inst[o+2]=cz;inst[o+3]=sx;inst[o+4]=sy;inst[o+5]=sz;
-  inst[o+6]=c[0];inst[o+7]=c[1];inst[o+8]=c[2];inst[o+9]=em||0;inst[o+10]=flag||0;count++;
-}
-function occ(cx,cy,cz,sx,sy,sz){occluders.push([[cx-sx/2,cy-sy/2,cz-sz/2],[cx+sx/2,cy+sy/2,cz+sz/2]]);}
-function rnd(seed){var s=seed;return function(){s=(s*1664525+1013904223)%4294967296;return s/4294967296;};}
-var crowd=(function(){var r=rnd(7),a=[];for(var i=0;i<560;i++){a.push({x:(r()*2-1)*10.3,z:1.3+28*Math.pow(r(),1.5),h:1.32+r()*0.26,arm:r()<0.14});}return a;})();
-var C={shell:[0.085,0.055,0.065],floor:[0.13,0.075,0.09],black:[0.03,0.02,0.022],dim:[0.10,0.07,0.078],
-  cur1:[0.62,0.06,0.12],cur2:[0.46,0.04,0.09],gold:[0.95,0.74,0.36],ivory:[0.98,0.95,0.89],slab:[0.16,0.09,0.105],rail:[0.30,0.05,0.09],pit:[0.36,0.05,0.09]};
-
-function build(){
-  count=0;occluders=[];
-  var i,r;
-  /* coque : seules les faces intérieures sont dessinées, on voit donc dedans depuis l'extérieur */
-  box(0,6.9,12.5,30,14.2,44,C.shell,0,1);
-  for(r=0;r<30;r++)box(0,(r*0.06)/2-0.01,3.2+r*0.9,23.5,r*0.06+0.02,0.9,C.floor,0);
-  /* scène */
-  box(0,0.55,-4.5,21,1.1,9,C.black,0);occ(0,0.55,-4.5,21,1.1,9);
-  for(i=0;i<25;i++)box(-9+i*0.75,1.16,-0.12,0.13,0.12,0.13,C.gold,1);
-  for(i=0;i<10;i++){var t=i/9;box(0,1.5+i*0.78,-8.7,15,0.79,0.2,[0.25+0.68*(1-t),0.12+0.62*(1-t)*0.92,0.18+0.44*(1-t)],0.92);}
-  for(i=0;i<9;i++){var cx=7.2+i*0.36,c=i%2?C.cur1:C.cur2,dz=i%2?-0.45:-0.7;box(cx,5.3,dz,0.37,8.4,0.3,c,0.12);box(-cx,5.3,dz,0.37,8.4,0.3,c,0.12);}
-  box(0,9.9,-0.5,21,1.5,0.5,C.cur2,0.12);
-  box(12.75,6.9,-0.3,4.5,14.2,0.6,C.shell,0);box(-12.75,6.9,-0.3,4.5,14.2,0.6,C.shell,0);box(0,12.35,-0.3,21,3.4,0.6,C.shell,0);
-  /* silhouettes sur scène, à l'échelle */
-  [[0,-1.8],[-3.6,-3.8],[3.6,-3.8],[0,-6.2]].forEach(function(p,k){
-    var base=1.1+(k===3?0.5:0);
-    if(k===3)box(0,1.35,-6.2,3.2,0.5,2.4,C.black,0);
-    box(p[0],base+0.75,p[1],0.44,1.5,0.26,C.black,0);box(p[0],base+1.63,p[1],0.22,0.24,0.22,C.black,0);
-  });
-  box(0.35,1.1+0.7,-1.5,0.03,1.4,0.03,C.black,0);
-  /* mezzanine */
-  if(state.mezz){
-    for(r=0;r<14;r++){var y=5.2+r*0.42,z=19.03+r*0.95;box(0,y-0.3,z,27.6,0.6,0.95,C.slab,0);occ(0,y-0.3,z,27.6,0.6,0.95);}
-    box(0,5.3,18.5,27.6,1.1,0.16,C.rail,0.1);occ(0,5.3,18.5,27.6,1.1,0.16);
-    box(0,5.88,18.4,27.6,0.07,0.05,C.gold,1);
-  }
-  /* fosse */
-  if(state.fosse){
-    for(r=0;r<32;r++)box(0,orchY(1.6+r*0.9)+0.03,1.6+r*0.9,21.4,0.03,0.9,C.pit,0.5);
-    var e=state.pit;
-    crowd.forEach(function(p){
-      if(e&&Math.hypot(p.x-e.x,p.z-e.z)<1.5)return;
-      var fy=orchY(p.z);
-      box(p.x,fy+p.h/2,p.z,0.44,p.h,0.26,C.black,0);box(p.x,fy+p.h+0.13,p.z,0.22,0.24,0.22,C.black,0);
-      if(p.arm)box(p.x+0.26,fy+p.h+0.3,p.z,0.09,0.7,0.09,C.black,0);
-    });
-    if(e&&state.mode==="salle")box(e.x,orchY(e.z)+4,e.z,0.07,8,0.07,C.ivory,1);
-  }
-  /* sièges */
-  seats.forEach(function(s){
-    if(s.level==="M"&&!state.mezz)return;
-    if(s.level==="O"&&state.fosse)return;
-    var ok=state.cats[s.cat]&&s.price<=state.budget, c=ok?CATS[s.cat].rgb:C.dim, em=ok?0.38:0;
-    if(s===state.sel){c=C.ivory;em=0.95;}
-    else if(s===state.hover){c=[c[0]*.45+.55,c[1]*.45+.55,c[2]*.45+.55];em=0.7;}
-    box(s.x,s.fy+0.42,s.z,0.46,0.14,0.46,c,em);
-    box(s.x,s.fy+0.74,s.z+0.2,0.46,0.6,0.1,c,em);
-  });
-  var q=state.sel;
-  if(q&&!state.pit&&state.mode==="salle"&&visibleLevel(q))box(q.x,q.fy+4.6,q.z,0.07,7,0.07,C.ivory,1);
-  dirtyBuf=true;need=true;
-}
-function visibleLevel(s){return !(s.level==="M"&&!state.mezz)&&!(s.level==="O"&&state.fosse);}
-
-/* ================= WebGL ================= */
-var canvas=$("gl"), gl=null, prog, uVP, uShift, instBuf, dirtyBuf=true, need=true, W=1, H=1;
-function initGL(){
-  try{gl=canvas.getContext("webgl2",{antialias:true,alpha:false});}catch(e){gl=null;}
-  if(!gl){$("nogl").style.display="flex";return false;}
-  var vs="#version 300 es\nin vec3 aPos;in vec3 aNor;in vec3 iOff;in vec3 iScl;in vec4 iCol;in float iFlag;uniform mat4 uVP;uniform float uShift;out vec3 vN;out vec3 vW;out vec4 vC;out float vF;"+
-    "void main(){vec3 w=aPos*iScl+iOff;vW=w;vN=aNor;vC=iCol;vF=iFlag;gl_Position=uVP*vec4(w,1.0);gl_Position.x+=uShift*gl_Position.w;}";
-  var fs="#version 300 es\nprecision highp float;in vec3 vN;in vec3 vW;in vec4 vC;in float vF;out vec4 o;"+
-    "void main(){vec3 n=normalize(vN);if(vF>0.5){if(gl_FrontFacing)discard;n=-n;}"+
-    "vec3 b=vC.rgb;float d1=max(dot(n,normalize(vec3(0.25,1.0,0.4))),0.0);"+
-    "vec3 ts=vec3(0.0,5.5,-2.0)-vW;float ds=length(ts);float d2=max(dot(n,ts/ds),0.0)/(1.0+ds*ds*0.0045);"+
-    "vec3 lit=b*(0.26+0.5*d1)+b*vec3(1.0,0.8,0.62)*d2*1.5;"+
-    "o=vec4(mix(lit,b,vC.a),1.0);}";
-  function sh(t,src){var s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
-  prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);
-  if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));
-  gl.useProgram(prog);uVP=gl.getUniformLocation(prog,"uVP");uShift=gl.getUniformLocation(prog,"uShift");
-  /* cube unité : 6 faces, positions et normales */
-  var F=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],v=[];
-  F.forEach(function(n){
-    var a=n[0]?1:n[1]?2:0,u=[0,0,0],w=[0,0,0];u[a]=1;var c=cross(n,u);w=c;
-    var q=[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]];
-    q.forEach(function(k){for(var i=0;i<3;i++)v.push((n[i]+u[i]*k[0]+w[i]*k[1])*0.5);v.push(n[0],n[1],n[2]);});
-  });
-  var vao=gl.createVertexArray();gl.bindVertexArray(vao);
-  var vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
-  var aPos=gl.getAttribLocation(prog,"aPos"),aNor=gl.getAttribLocation(prog,"aNor");
-  gl.enableVertexAttribArray(aPos);gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,24,0);
-  gl.enableVertexAttribArray(aNor);gl.vertexAttribPointer(aNor,3,gl.FLOAT,false,24,12);
-  instBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,instBuf);gl.bufferData(gl.ARRAY_BUFFER,inst.byteLength,gl.DYNAMIC_DRAW);
-  [["iOff",3,0],["iScl",3,12],["iCol",4,24],["iFlag",1,40]].forEach(function(a){
-    var l=gl.getAttribLocation(prog,a[0]);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,a[1],gl.FLOAT,false,STRIDE*4,a[2]);gl.vertexAttribDivisor(l,1);
-  });
-  gl.enable(gl.DEPTH_TEST);gl.clearColor(0.047,0.031,0.035,1);
-  return true;
+    for(i=0;i<3;i++){cam.pos[i]=f.pos[i]+(g.pos[i]-f.pos[i])*e;cam.tgt[i]=f.tgt[i]+(g.tgt[i]-f.tgt[i])*e;}
+    cam.fov=f.fov+(g.fov-f.fov)*e;if(k>=1)tween=null;moving=true;
+  }else{cam.pos=g.pos;cam.tgt=g.tgt;cam.fov=g.fov;}
+  camera.position.set(cam.pos[0],cam.pos[1],cam.pos[2]);camera.lookAt(cam.tgt[0],cam.tgt[1],cam.tgt[2]);
+  if(camera.fov!==cam.fov){camera.fov=cam.fov;camera.updateProjectionMatrix();}
+  return moving;
 }
 function resize(){
-  var r=canvas.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);
-  W=Math.max(1,r.width);H=Math.max(1,r.height);
-  var w=Math.round(W*d),h=Math.round(H*d);
-  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
-  need=true;
+  var r=canvas.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);
+  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));renderer.setSize(W,H,false);
+  camera.aspect=W/H;
+  if(W>900)camera.setViewOffset(W,H,215,-10,W,H);else camera.clearViewOffset();
+  camera.updateProjectionMatrix();need=true;
 }
 function frame(now){
   requestAnimationFrame(frame);
-  if(!gl)return;
   var moving=updateCam(now);
   if(!moving&&!need)return;
-  need=false;
-  if(dirtyBuf){gl.bindBuffer(gl.ARRAY_BUFFER,instBuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,inst.subarray(0,count*STRIDE));dirtyBuf=false;}
-  gl.viewport(0,0,canvas.width,canvas.height);
-  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  var vp=mul(persp(cam.fov*Math.PI/180,W/H,0.08,220),lookAt(cam.pos,cam.tgt));
-  gl.uniformMatrix4fv(uVP,false,vp);gl.uniform1f(uShift,cam.shift);
-  gl.drawArraysInstanced(gl.TRIANGLES,0,36,count);
+  need=false;renderer.render(scene,camera);
 }
 
-/* ================= Sélection au pixel ================= */
+/* ---------- sélection au pixel ---------- */
+var ndc=null;
 function pick(cx,cy){
-  var r=canvas.getBoundingClientRect(),nx=((cx-r.left)/r.width)*2-1-cam.shift,ny=1-((cy-r.top)/r.height)*2;
-  var f=norm(sub(cam.tgt,cam.pos)),rt=norm(cross(f,[0,1,0])),up=cross(rt,f),t=Math.tan(cam.fov*Math.PI/360);
-  var d=norm([f[0]+rt[0]*nx*t*(W/H)+up[0]*ny*t,f[1]+rt[1]*nx*t*(W/H)+up[1]*ny*t,f[2]+rt[2]*nx*t*(W/H)+up[2]*ny*t]);
-  var o=cam.pos,best=Infinity,hit=null,i;
-  var block=Infinity;
-  for(i=0;i<occluders.length;i++){var tb=rayBox(o,d,occluders[i][0],occluders[i][1]);if(tb<block)block=tb;}
+  var r=canvas.getBoundingClientRect();
+  ndc.set(((cx-r.left)/r.width)*2-1,1-((cy-r.top)/r.height)*2);ray.setFromCamera(ndc,camera);
+  var o=ray.ray.origin,d=ray.ray.direction,best=Infinity,hit=null,i;
   for(i=0;i<seats.length;i++){
     var s=seats[i];if(!visible(s))continue;
-    var ts=rayBox(o,d,[s.x-0.25,s.fy,s.z-0.25],[s.x+0.25,s.fy+1.04,s.z+0.27]);
-    if(ts<best){best=ts;hit=s;}
+    var c=Math.cos(s.rot),n=Math.sin(s.rot),ox=o.x-s.x,oz=o.z-s.z;
+    var lx=ox*c-oz*n,lz=ox*n+oz*c,dx=d.x*c-d.z*n,dz=d.x*n+d.z*c;      /* rayon dans le repère du fauteuil */
+    var t=rayBox(lx,o.y-s.y,lz,dx,d.y,dz);
+    if(t<best){best=t;hit=s;}
   }
-  if(hit&&best<block)return {seat:hit};
-  if(state.fosse&&d[1]<-0.02){
-    var kk=0.0667,tp=(kk*(o[2]-2.75)-o[1])/(d[1]-kk*d[2]),px=o[0]+d[0]*tp,pz=o[2]+d[2]*tp;
-    if(tp>0&&tp<block&&Math.abs(px)<10.4&&pz>1.4&&pz<29.8)return {pit:{x:px,z:pz}};
+  var occ=occluders.filter(function(m){return m.parent!==upGroup||state.upper;});
+  var hits=ray.intersectObjects(occ,false),block=hits.length?hits[0].distance:Infinity;
+  if(hit&&best<block+0.6)return {seat:hit};
+  if(state.fosse){
+    var p=ray.ray.intersectPlane(pitPlane,new T.Vector3());
+    if(p&&Math.abs(p.x)<9.4&&p.z>2.6&&p.z<34&&p.distanceTo(o)<block+0.3)return {pit:{x:p.x,z:p.z}};
   }
   return null;
 }
+function rayBox(ox,oy,oz,dx,dy,dz){
+  var mn=[-0.26,0,-0.46],mx=[0.26,1.02,0.24],o=[ox,oy,oz],d=[dx,dy,dz],t0=0,t1=1e9,i;
+  for(i=0;i<3;i++){
+    if(Math.abs(d[i])<1e-9){if(o[i]<mn[i]||o[i]>mx[i])return Infinity;continue;}
+    var a=(mn[i]-o[i])/d[i],b=(mx[i]-o[i])/d[i];if(a>b){var q=a;a=b;b=q;}
+    if(a>t0)t0=a;if(b<t1)t1=b;if(t0>t1)return Infinity;
+  }
+  return t0;
+}
 
-/* ================= Billet ================= */
-function setTicketSeat(s){
-  var c=CATS[s.cat];
-  $("tLevel").textContent=s.level==="O"?"Orchestre":"Mezzanine";
-  $("tCat").innerHTML='<i style="background:'+c.css+'"></i>'+c.name;
-  $("tNums").innerHTML='<div><span class="mono">Rang</span><b>'+s.row+'</b></div><div><span class="mono">Place</span><b>'+s.num+'</b></div>';
-  $("tDist").textContent=fr(s.dist)+" m";
-  $("tScore").textContent=fr(s.score,1)+" / 10";
-  $("tPrice").textContent=s.price+" €";
-  var side=s.block===0?"côté gauche":s.block===2?"côté droit":"au centre", n=[];
-  if(s.z<5.5)n.push("Très près : on lève la tête.");
-  if(s.under)n.push("Sous la mezzanine, le haut du décor est coupé.");
-  if(s.level==="M"&&s.row<=3)n.push("Premier balcon : vue dégagée par-dessus l'orchestre.");
-  if(s.level==="M"&&s.row>9)n.push("Vue d'ensemble, visages peu lisibles sans écran.");
-  if(s.angle>30)n.push("Vue de biais, un bord du plateau peut être masqué.");
-  var better=seats.filter(function(t){return visible(t)&&t.price<s.price&&t.score>s.score;}).length;
-  n.unshift("Place "+side+", à "+fr(s.angle)+"° de l'axe.");
-  n.push(better?better+" places moins chères sont mieux notées.":"Aucune place moins chère n'est mieux notée.");
-  $("tNotes").textContent=n.slice(0,3).join(" ");
-  $("buy").textContent="Billets en "+c.name+" ↗";
-  var lv=s.level==="O"?"orchestre":"mezzanine";
-  $("sUrl").textContent="exemple.fr › salles › olympia-paris › "+lv+" › rang-"+s.row;
-  $("sTitle").textContent="Vue depuis le rang "+s.row+" "+(s.level==="O"?"de l'orchestre":"de la mezzanine")+" à l'Olympia";
-  $("sDesc").textContent="À environ "+fr(s.z)+" m de la scène"+(s.under?", sous la mezzanine":"")+". Vue en 3D depuis chaque place du rang, note de visibilité, catégorie de prix et billets des prochains concerts.";
-}
-function setTicketPit(p){
-  $("tLevel").textContent="Fosse debout";
-  $("tCat").innerHTML='<i style="background:var(--rouge)"></i>Placement libre';
-  $("tNums").innerHTML='<div class="wide"><span class="mono">Votre position</span><b>'+fr(p.z)+' m</b></div>';
-  $("tDist").textContent=fr(Math.hypot(p.x,p.z))+" m";
-  $("tScore").textContent="selon l'arrivée";
-  $("tPrice").textContent=PIT_PRICE+" €";
-  $("tNotes").textContent="Cliquez ailleurs dans la fosse pour changer d'endroit. La vue réelle dépend de votre taille et de l'heure d'arrivée.";
-  $("buy").textContent="Billets en fosse ↗";
-  $("sUrl").textContent="exemple.fr › salles › olympia-paris › fosse-ou-mezzanine";
-  $("sTitle").textContent="Fosse ou mezzanine à l'Olympia : que choisir ?";
-  $("sDesc").textContent="Fosse debout en placement libre ou mezzanine assise : distance à la scène, vue en 3D et écart de prix pour décider avant d'acheter.";
-}
+/* ================= Actions ================= */
 function select(s,keep){
-  state.sel=s;state.pit=null;state.hover=null;
-  setTicketSeat(s);syncFinder(s);$("buyMsg").textContent="";
-  if(state.mode==="place"&&!keep){aim();fly(900);}
-  build();
+  var prev=state.sel,ph=state.hover;state.sel=s;state.pit=null;state.hover=null;
+  setPanelSeat(s);syncFinder(s);$("buyMsg").textContent="";
+  if(renderer){if(prev)paint(prev);if(ph)paint(ph);paint(s);if(state.mode==="place"&&!keep){aim();fly(900);}refresh(false);}
 }
 function selectPit(p){
-  state.pit=p;state.hover=null;setTicketPit(p);$("buyMsg").textContent="";
-  if(state.mode==="place"){aim();fly(900);}
-  build();
+  var prev=state.sel;state.pit=p;state.hover=null;setPanelPit(p);$("buyMsg").textContent="";
+  if(renderer){if(prev)paint(prev);if(state.mode==="place"){aim();fly(900);}refresh(true);}
 }
 function setMode(m){
-  if(state.mode===m)return;
-  state.mode=m;
-  if(m==="place")aim();
-  $("back").hidden=m!=="place";document.querySelector(".hall").classList.toggle("seated",m==="place");
-  $("sit").textContent=m==="place"?"Retour à la salle":"Voir depuis cette place";
-  $("hint").textContent=m==="place"?"Glisser pour regarder autour · cliquer un autre siège pour changer":"Glisser pour tourner · cliquer un siège · double-clic pour s'y asseoir";
-  fly(1300);build();
+  if(state.mode===m||!renderer)return;
+  state.mode=m;if(m==="place")aim();
+  $("back").hidden=m!=="place";document.querySelector(".hero").classList.toggle("seated",m==="place");
+  $("sit").textContent=m==="place"?"Revenir à la vue d'ensemble":"Voir depuis cette place";
+  $("hint").textContent=m==="place"?"Glissez pour regarder autour · cliquez un autre fauteuil pour changer":"Glissez pour tourner · cliquez un fauteuil · double-clic pour vous y asseoir";
+  fly(1400);refresh(false);
+}
+function zoom(k){
+  if(state.mode==="salle")orbit.rad=Math.max(26,Math.min(120,orbit.rad*k));else view.fov=Math.max(24,Math.min(78,view.fov*k));
+  need=true;
+}
+function pickBest(){
+  var b=null;seats.forEach(function(s){if(visible(s)&&(!b||s.score>b.score))b=s;});
+  if(b)select(b);else $("buyMsg").textContent="Aucune place ne correspond : augmentez le budget ou réactivez une catégorie.";
+  return b;
 }
 
-/* ================= Pointeur, clavier ================= */
-var ptrs={}, moved=0, pinch=0, tip=$("tip");
+/* ---------- pointeur et clavier ---------- */
+var ptrs={},moved=0,pinch=0,tip=$("tip");
 function np(){return Object.keys(ptrs).length;}
 canvas.addEventListener("pointerdown",function(e){
   canvas.setPointerCapture(e.pointerId);ptrs[e.pointerId]={x:e.clientX,y:e.clientY};moved=0;pinch=0;
   if(np()===2){var k=Object.keys(ptrs);pinch=Math.hypot(ptrs[k[0]].x-ptrs[k[1]].x,ptrs[k[0]].y-ptrs[k[1]].y);}
 });
 canvas.addEventListener("pointermove",function(e){
+  if(!renderer)return;
   var p=ptrs[e.pointerId];
   if(!p){hover(e);return;}
   var dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
@@ -590,24 +770,24 @@ canvas.addEventListener("pointermove",function(e){
   moved+=Math.abs(dx)+Math.abs(dy);
   if(moved<6||tween)return;
   canvas.classList.add("drag");tip.style.display="none";
-  if(state.mode==="salle"){
-    orbit.az-=dx*0.006;orbit.pol=Math.max(0.12,Math.min(1.5,orbit.pol-dy*0.005));
-  }else{
-    view.yaw-=dx*0.0035;view.pitch=Math.max(-1,Math.min(0.9,view.pitch+dy*0.0035));
-  }
+  if(state.mode==="salle"){orbit.az-=dx*0.006;orbit.pol=Math.max(0.1,Math.min(1.52,orbit.pol-dy*0.005));}
+  else{view.yaw-=dx*0.0035;view.pitch=Math.max(-1.1,Math.min(0.9,view.pitch+dy*0.0035));}
   need=true;
 });
 function release(e){
   var had=ptrs[e.pointerId];delete ptrs[e.pointerId];canvas.classList.remove("drag");
-  if(!had||moved>=6||e.type==="pointercancel")return;
-  var h=pick(e.clientX,e.clientY);
-  if(!h)return;
+  if(!renderer||!had||moved>=6||e.type==="pointercancel")return;
+  var h=pick(e.clientX,e.clientY);if(!h)return;
   if(h.seat)select(h.seat);else selectPit(h.pit);
 }
 canvas.addEventListener("pointerup",release);
 canvas.addEventListener("pointercancel",release);
-canvas.addEventListener("pointerleave",function(){tip.style.display="none";canvas.classList.remove("over");if(state.hover){state.hover=null;build();}});
-canvas.addEventListener("dblclick",function(e){var h=pick(e.clientX,e.clientY);if(h){if(h.seat)select(h.seat,true);else selectPit(h.pit);state.mode="salle";setMode("place");}});
+canvas.addEventListener("pointerleave",function(){tip.style.display="none";canvas.classList.remove("over");var h=state.hover;if(h){state.hover=null;paint(h);need=true;}});
+canvas.addEventListener("dblclick",function(e){
+  if(!renderer)return;var h=pick(e.clientX,e.clientY);if(!h)return;
+  if(h.seat)select(h.seat,true);else selectPit(h.pit);
+  if(state.mode==="place"){aim();fly(900);}else setMode("place");
+});
 function hover(e){
   if(e.pointerType!=="mouse"||tween)return;
   var h=pick(e.clientX,e.clientY),s=h&&h.seat||null;
@@ -615,127 +795,106 @@ function hover(e){
   if(h){
     var r=canvas.getBoundingClientRect();
     tip.style.left=(e.clientX-r.left)+"px";tip.style.top=(e.clientY-r.top)+"px";tip.style.display="block";
-    tip.textContent=s?(s.level==="O"?"Orch.":"Mezz.")+" · rang "+s.row+" · place "+s.num+" · "+s.price+" €":"Fosse · se placer ici";
+    tip.textContent=s?LEVEL[s.level]+(s.row==="L"?"":" · rang "+s.row)+" · place "+s.num+" · "+s.price+" €":"Fosse · se placer ici";
   }else tip.style.display="none";
-  if(s!==state.hover){state.hover=s;build();}
+  if(s!==state.hover){var old=state.hover;state.hover=s;if(old)paint(old);if(s)paint(s);need=true;}
 }
-function zoom(k){
-  if(state.mode==="salle")orbit.rad=Math.max(18,Math.min(80,orbit.rad*k));
-  else view.fov=Math.max(24,Math.min(78,view.fov*k));
-  need=true;
-}
-$("zoomIn").addEventListener("click",function(){zoom(0.84);});
-$("zoomOut").addEventListener("click",function(){zoom(1.19);});
-$("back").addEventListener("click",function(){setMode("salle");});
-$("sit").addEventListener("click",function(){setMode(state.mode==="place"?"salle":"place");});
 canvas.addEventListener("keydown",function(e){
   var s=state.sel;
   if(e.key==="Enter"){e.preventDefault();setMode(state.mode==="place"?"salle":"place");return;}
   if(e.key==="Escape"){setMode("salle");return;}
   if(!s||state.pit||e.key.indexOf("Arrow")!==0)return;
   e.preventDefault();
-  var list=rowsIndex[s.level+s.row],t=null;
-  if(e.key==="ArrowLeft")t=list[s.num-2];
-  else if(e.key==="ArrowRight")t=list[s.num];
-  else{
+  var list=rowsIndex[s.level+s.row],at=list.indexOf(s),t=null;
+  if(e.key==="ArrowLeft")t=list[at-1];
+  else if(e.key==="ArrowRight")t=list[at+1];
+  else if(s.row!=="L"){
     var nr=rowsIndex[s.level+(s.row+(e.key==="ArrowUp"?-1:1))];
     if(nr)t=nr.reduce(function(a,b){return Math.abs(b.x-s.x)<Math.abs(a.x-s.x)?b:a;});
   }
   if(t&&visible(t))select(t);
 });
+$("zoomIn").addEventListener("click",function(){zoom(0.84);});
+$("zoomOut").addEventListener("click",function(){zoom(1.19);});
+$("back").addEventListener("click",function(){setMode("salle");});
+$("sit").addEventListener("click",function(){setMode(state.mode==="place"?"salle":"place");});
 
-/* ================= Console ================= */
-function refreshCount(){
-  var n=0;seats.forEach(function(s){if(visible(s))n++;});
-  $("count").textContent=n.toLocaleString("fr-FR")+" places";
-  $("budgetOut").textContent=state.budget+" €";
-}
-$("legend").innerHTML=CATS.map(function(c,k){return '<button type="button" class="sw" data-k="'+k+'" aria-pressed="true"><i style="background:'+c.css+'"></i>'+c.name+' '+c.price+' €</button>';}).join("");
+/* ---------- réglages ---------- */
+$("legend").innerHTML=CATS.map(function(c,k){return '<button type="button" class="chip" data-k="'+k+'" aria-pressed="true"><i style="background:'+c.hex+'"></i>'+c.name+' · '+c.price+' €</button>';}).join("");
 $("legend").addEventListener("click",function(e){
-  var b=e.target.closest(".sw");if(!b)return;
-  var k=+b.dataset.k;state.cats[k]=!state.cats[k];b.setAttribute("aria-pressed",state.cats[k]);refreshCount();build();
+  var b=e.target.closest(".chip");if(!b)return;
+  var k=+b.dataset.k;state.cats[k]=!state.cats[k];b.setAttribute("aria-pressed",state.cats[k]);if(renderer)paintAll();
 });
-$("budget").addEventListener("input",function(){state.budget=+this.value;refreshCount();build();});
-function pickBest(){
-  var b=null;seats.forEach(function(s){if(visible(s)&&(!b||s.score>b.score))b=s;});
-  if(b)select(b);else $("buyMsg").textContent="Aucune place ne correspond : augmentez le budget ou réactivez une catégorie.";
-  return b;
-}
-$("best").addEventListener("click",pickBest);
+$("budget").addEventListener("input",function(){state.budget=+this.value;$("budgetOut").textContent=state.budget+" €";if(renderer)paintAll();});
 function setCfg(f){
   state.fosse=f;$("cfgAssis").setAttribute("aria-pressed",!f);$("cfgFosse").setAttribute("aria-pressed",f);
   $("fLevel").querySelector('option[value="O"]').disabled=f;
-  if(f){selectPit({x:0,z:9});}
-  else{state.pit=null;if(!state.sel||!visible(state.sel)){if(!pickBest()){state.sel=seats[0];}}else select(state.sel,true);if(state.mode==="place"){aim();fly(900);}}
-  refreshCount();build();
+  if(f)selectPit({x:0,z:9});
+  else{state.pit=null;if(state.sel&&shown(state.sel))select(state.sel,true);else if(!pickBest())select(rowsIndex.O12[16],true);if(state.mode==="place"){aim();fly(900);}}
+  refresh(true);
 }
 $("cfgAssis").addEventListener("click",function(){setCfg(false);});
 $("cfgFosse").addEventListener("click",function(){setCfg(true);});
-$("mezz").addEventListener("click",function(){
-  state.mezz=!state.mezz;this.setAttribute("aria-pressed",state.mezz);
-  if(!state.mezz&&!state.pit&&state.sel&&state.sel.level==="M"){
-    if(state.fosse)selectPit({x:0,z:9});else{var t=rowsIndex.O12[17];select(t);}
-  }
-  refreshCount();build();
-});
-function fillRows(){var l=$("fLevel").value,max=l==="O"?30:14,h="";for(var r=1;r<=max;r++)h+="<option>"+r+"</option>";$("fRow").innerHTML=h;fillSeats();}
-function fillSeats(){var list=rowsIndex[$("fLevel").value+$("fRow").value]||[];$("fSeat").innerHTML=list.map(function(s){return "<option>"+s.num+"</option>";}).join("");}
-function syncFinder(s){$("fLevel").value=s.level;fillRows();$("fRow").value=s.row;fillSeats();$("fSeat").value=s.num;}
+function setUpper(u){
+  state.upper=u;$("lvAll").setAttribute("aria-pressed",u);$("lvOrch").setAttribute("aria-pressed",!u);
+  if(!u&&!state.pit&&state.sel&&state.sel.level!=="O"){if(state.fosse)selectPit({x:0,z:9});else select(rowsIndex.O12[16]);}
+  refresh(true);
+}
+$("lvAll").addEventListener("click",function(){setUpper(true);});
+$("lvOrch").addEventListener("click",function(){setUpper(false);});
+function rowsOf(l){return l==="O"?36:l==="M"?7:16;}
+function fillRows(){var l=$("fLevel").value,first=l==="B"?10:1,h="",r;for(r=0;r<rowsOf(l);r++)h+="<option value='"+(first+r)+"'>Rang "+(first+r)+"</option>";$("fRow").innerHTML=h;fillSeats();}
+function fillSeats(){
+  var list=(rowsIndex[$("fLevel").value+$("fRow").value]||[]).map(function(s){return s.num;}).sort(function(a,b){return a-b;});
+  $("fSeat").innerHTML=list.map(function(n){return "<option value='"+n+"'>Place "+n+"</option>";}).join("");
+}
+function syncFinder(s){if(s.row==="L")return;$("fLevel").value=s.level;fillRows();$("fRow").value=s.row;fillSeats();$("fSeat").value=s.num;}
 $("fLevel").addEventListener("change",fillRows);
 $("fRow").addEventListener("change",fillSeats);
 $("finder").addEventListener("submit",function(e){
   e.preventDefault();
-  var s=(rowsIndex[$("fLevel").value+$("fRow").value]||[])[+$("fSeat").value-1];
-  if(!s)return;
-  if(s.level==="M"&&!state.mezz){state.mezz=true;$("mezz").setAttribute("aria-pressed","true");}
-  if(s.level==="O"&&state.fosse)return;
-  select(s);refreshCount();
+  var l=$("fLevel").value,n=+$("fSeat").value,s=(rowsIndex[l+$("fRow").value]||[]).filter(function(q){return q.num===n;})[0];
+  if(!s||(l==="O"&&state.fosse))return;
+  if(l!=="O"&&!state.upper)setUpper(true);
+  select(s);
 });
 $("buy").addEventListener("click",function(){$("buyMsg").textContent="Démo : ici, un lien d'affiliation ouvrirait la billetterie sur cette catégorie.";});
 
-/* ================= Programme fictif et pages ================= */
-var MONTHS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
-var SALES=[
-  {n:"Exemple A, tournée d'un groupe rock",inDays:2,showIn:96,cfg:"fosse debout et mezzanine",from:45},
-  {n:"Exemple B, humoriste, trois soirs",inDays:5,showIn:131,cfg:"tout assis",from:39},
-  {n:"Exemple C, chanteuse pop, date unique",inDays:9,showIn:164,cfg:"tout assis",from:52},
-  {n:"Exemple D, musiques de film en orchestre",inDays:16,showIn:203,cfg:"tout assis",from:39}
-];
+/* ================= Programme et pages ================= */
+var SHOWS=[["16 déc. 2026","Kalika"],["17 déc. 2026","Lio"],["20 déc. 2026","Bernard Werber"],["22 déc. 2026 au 6 janv. 2027","Valérie Lemercier"],
+  ["18 au 20 janv. 2027","Guihome"],["23 janv. 2027","Amandine Lourdel"],["31 janv. 2027","Landy"],["4 févr. 2027","Zaoui"],["9 et 10 mars 2027","M. Pokora"],["24 avr. 2027","Lecya"]];
+$("shows").innerHTML=SHOWS.map(function(s){return '<div class="show"><div class="d">'+s[0]+'</div><div class="n">'+s[1]+'</div><button type="button">Voir les places</button></div>';}).join("");
+$("shows").addEventListener("click",function(e){if(e.target.tagName==="BUTTON")document.querySelector(".hero").scrollIntoView({behavior:REDUCED?"auto":"smooth"});});
 (function(){
-  var now=new Date(),h="";
-  SALES.forEach(function(e){
-    var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+e.inDays,10,0,0),show=new Date(now.getFullYear(),now.getMonth(),now.getDate()+e.showIn);
-    var hrs=Math.max(0,Math.round((d-now)/36e5)),left=hrs>=48?Math.floor(hrs/24)+" jours":hrs+" h";
-    h+='<div class="act"><div class="day">'+d.getDate()+'<small>'+MONTHS[d.getMonth()]+'<br>10 h</small></div>'+
-       '<div><h3>'+e.n+'</h3><div class="meta mono">Concert le '+show.getDate()+' '+MONTHS[show.getMonth()]+' '+show.getFullYear()+' · '+e.cfg+' · dès '+e.from+' €</div></div>'+
-       '<div class="left">Ouvre dans '+left+'</div></div>';
-  });
-  $("bill").innerHTML=h;
-  var rows=[["Salle","/salles/olympia-paris/",1],["Niveau","/salles/olympia-paris/mezzanine/",2],["Rang","/salles/olympia-paris/orchestre/rang-12/",44],
-    ["Catégorie","/salles/olympia-paris/carre-or/",CATS.length],["Comparatif","/salles/olympia-paris/fosse-ou-mezzanine/",3],["Mise en vente","/billetterie/exemple-a-olympia/",SALES.length]],tot=0;
+  var rows=[["Salle","/salles/olympia-paris/",1],["Niveau","/salles/olympia-paris/balcon/",4],["Rang","/salles/olympia-paris/mezzanine/rang-3/",59],
+    ["Comparatif","/salles/olympia-paris/fosse-ou-mezzanine/",3],["Spectacle","/billetterie/lio-olympia/",SHOWS.length+1]],tot=0;
   $("pages").innerHTML=rows.map(function(r){tot+=r[2];return "<tr><td>"+r[0]+"</td><td class='p'>"+r[1]+"</td><td class='n'>"+r[2]+"</td></tr>";}).join("");
   $("pagesTot").textContent=tot;
-  $("sWhy").textContent="Une page par rang plutôt que par siège : 44 pages assez riches pour être utiles, au lieu de "+seats.length.toLocaleString("fr-FR")+" pages presque identiques.";
+  $("sWhy").textContent="Une page par rang plutôt que par fauteuil : 59 pages assez riches pour être utiles, au lieu de "+seats.length.toLocaleString("fr-FR")+" pages presque identiques.";
 })();
 $("alertForm").addEventListener("submit",function(e){
   e.preventDefault();
   $("alertMsg").textContent=$("alertMail").value.indexOf("@")>0
-    ?"Démo : aucune adresse n'est enregistrée. En réel, un email partirait à l'ouverture de chaque billetterie."
+    ?"Démo : aucune adresse n'est enregistrée. En réel, un email partirait à l'ouverture de la billetterie."
     :"Saisissez une adresse email valide, par exemple prenom@exemple.fr.";
 });
 
-/* ================= Lever de rideau ================= */
-function notch(){var t=document.querySelector(".ticket"),l=t.querySelector(".tear");t.style.setProperty("--tear",(l.offsetTop+1)+"px");}
-fillRows();refreshCount();notch();window.addEventListener("resize",notch);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(notch);
-state.sel=rowsIndex.O12[17];setTicketSeat(state.sel);syncFinder(state.sel);
-var ok=false;try{ok=initGL();}catch(err){gl=null;$("nogl").style.display="flex";}
-if(ok){
-  resize();build();
+/* ================= Démarrage ================= */
+fillRows();
+state.sel=rowsIndex.M2[18];setPanelSeat(state.sel);syncFinder(state.sel);
+function start(){
+  if(!T)throw new Error("three");
+  renderer=new T.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
+  renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=0.92;
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.setClearColor(0x000000,0);
+  camera=new T.PerspectiveCamera(30,1,0.1,600);ray=new T.Raycaster();ndc=new T.Vector2();
+  COL.dim=lin("#d3d4cf");COL.sel=lin("#c4622d");COL.hov=lin("#ffffff");COL.cats=CATS.map(function(c){return lin(c.hex);});
+  buildScene();paintAll();resize();refresh(true);
   if(window.ResizeObserver)new ResizeObserver(resize).observe(canvas);else window.addEventListener("resize",resize);
-  /* un seul mouvement d'entrée : la caméra descend du cintre vers la salle */
-  fly(2200,{pos:[26,58,62],tgt:[0,6,4],fov:36,shift:0});
+  fly(2400,{pos:[30,96,70],tgt:[0,5,10],fov:30});   /* un seul mouvement d'entrée : on descend vers la maquette */
   requestAnimationFrame(frame);
 }
+try{start();}catch(err){renderer=null;$("nogl").style.display="flex";if(window.console)console.error(err);}
 })();
 </script>
 </body>

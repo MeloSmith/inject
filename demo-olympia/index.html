@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan de salle Olympia (démo)</title>
+<meta name="claude:search" content="Démo d'un plan de salle interactif pour L'Olympia à Paris, sur un plan schématique non officiel. On clique sur un siège pour voir une vue simulée de la scène, la distance, une note et un prix d'exemple, on filtre par catégorie et budget, et on consulte un calendrier fictif de mises en vente. Maquette de site de billetterie en affiliation avec aperçu de la page SEO générée.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: plan à gauche (colonne étroite, la salle est en longueur), fiche de la place collante à droite ; agenda et SEO dessous. */
+:root{
+  --bg:#f4f0f1; --surface:#ffffff; --ink:#1e1418; --muted:#6d5d64; --line:#e3d9dd;
+  --accent:#c8102e; --accent-ink:#ffffff;
+  --or:#b9851c; --c1:#c8102e; --c2:#4f5fd0; --c3:#1f8f82; --off:#d9cfd3;
+  --stage:#2a1a20; --warn:#9a5b00;
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#140d10; --surface:#20161a; --ink:#f4eaed; --muted:#a9969d; --line:#38282e;
+    --accent:#ff4257; --accent-ink:#1a0508;
+    --or:#e9bc4f; --c1:#ff4257; --c2:#8794ff; --c3:#4cc9b8; --off:#3a2b31;
+    --stage:#000000; --warn:#f0b455; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#140d10; --surface:#20161a; --ink:#f4eaed; --muted:#a9969d; --line:#38282e;
+  --accent:#ff4257; --accent-ink:#1a0508;
+  --or:#e9bc4f; --c1:#ff4257; --c2:#8794ff; --c3:#4cc9b8; --off:#3a2b31;
+  --stage:#000000; --warn:#f0b455; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.02em;line-height:1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.2rem,6vw,3.6rem);font-weight:800}
+h2{font-size:1.7rem;font-weight:800}
+h3{font-size:1.15rem;font-weight:600}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+header.top{display:flex;flex-direction:column;gap:10px}
+.crumbs{font-size:.875rem;color:var(--muted)}
+.crumbs b{color:var(--ink);font-weight:600}
+.lede{max-width:65ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:.9rem;color:var(--muted)}
+.facts strong{color:var(--ink);font-weight:600}
+.notice{border-left:4px solid var(--warn);background:var(--surface);padding:10px 14px;font-size:.9rem;max-width:80ch}
+.notice strong{color:var(--warn)}
+
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:20px;align-items:start}
+@media (max-width:860px){.tool{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.planCard{padding:14px;display:flex;flex-direction:column;gap:12px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:transparent;border:0;padding:8px 14px;cursor:pointer;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px 5px 8px;cursor:pointer;font-size:.875rem}
+.chip i{width:12px;height:12px;border-radius:50%;display:block}
+.chip[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
+.budget{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.9rem}
+.budget input[type=range]{accent-color:var(--accent);width:150px}
+.budget output{font-variant-numeric:tabular-nums;font-weight:600;min-width:3.5ch}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;font-size:.875rem}
+
+#plan{width:100%;height:auto;display:block;max-width:560px;margin:0 auto;touch-action:manipulation}
+#plan .seat{cursor:pointer}
+#plan .k0{fill:var(--or)} #plan .k1{fill:var(--c1)} #plan .k2{fill:var(--c2)} #plan .k3{fill:var(--c3)}
+#plan .dim{fill:var(--off)}
+#plan .lbl{fill:var(--muted);font-family:var(--body);font-size:.62px}
+#plan .zone{fill:var(--muted);font-family:var(--display);font-weight:800;font-size:1.25px;letter-spacing:.08px}
+#plan .stage{fill:var(--stage)}
+#plan .stageTxt{fill:#fff;font-family:var(--display);font-weight:800;font-size:1.5px;letter-spacing:.2px}
+#plan .hall{fill:none;stroke:var(--line);stroke-width:.12}
+#plan .ring{fill:none;stroke:var(--ink);stroke-width:.14;pointer-events:none}
+#plan .sight{stroke:var(--ink);stroke-width:.06;stroke-dasharray:.3 .3;pointer-events:none;opacity:.6}
+#plan .pit{fill:var(--c1);opacity:.85;cursor:pointer}
+#plan .pitTxt{fill:#fff;font-family:var(--display);font-weight:800;font-size:1.6px;pointer-events:none}
+#plan .over{fill:var(--ink);opacity:.06;pointer-events:none}
+
+.finder{display:flex;flex-wrap:wrap;gap:8px;align-items:end;font-size:.875rem}
+.finder label{display:flex;flex-direction:column;gap:3px;color:var(--muted)}
+.finder select{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px;color:var(--ink)}
+
+.side{position:sticky;top:12px;display:flex;flex-direction:column;gap:14px}
+@media (max-width:860px){.side{position:static}}
+.detail{padding:14px;display:flex;flex-direction:column;gap:12px}
+#view{width:100%;height:auto;display:block;border-radius:6px;background:#0b0608}
+.viewcap{font-size:.78rem;color:var(--muted)}
+.where{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.where .cat{display:inline-flex;align-items:center;gap:6px;font-size:.875rem;font-weight:600}
+.where .cat i{width:10px;height:10px;border-radius:50%}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.stat b{display:block;font-family:var(--display);font-size:1.55rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:.75rem;color:var(--muted)}
+.meter{height:6px;border-radius:3px;background:var(--off);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent)}
+.notes{margin:0;padding-left:18px;font-size:.9rem;display:flex;flex-direction:column;gap:3px}
+.cta{display:flex;flex-direction:column;gap:6px}
+.cta .btn{width:100%;font-size:1rem}
+.flash{font-size:.82rem;color:var(--muted);min-height:1.2em}
+
+.seo{padding:14px;display:flex;flex-direction:column;gap:8px}
+.serp{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.serp .u{font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
+.serp .t{color:var(--c2);font-weight:600;font-size:1rem;line-height:1.3}
+.serp .d{font-size:.84rem;color:var(--muted)}
+
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.block{padding:16px;display:flex;flex-direction:column;gap:12px}
+.sale{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.sale .d{font-family:var(--display);font-weight:800;text-align:center;line-height:1;text-transform:uppercase}
+.sale .d b{display:block;font-size:1.9rem;font-variant-numeric:tabular-nums}
+.sale .d span{font-size:.8rem;color:var(--muted)}
+.sale .n{font-weight:600}
+.sale .m{font-size:.84rem;color:var(--muted)}
+.pill{display:inline-block;font-size:.72rem;font-weight:600;border-radius:999px;padding:2px 8px;border:1px solid currentColor;color:var(--accent);font-variant-numeric:tabular-nums}
+@media (max-width:480px){.sale{grid-template-columns:56px minmax(0,1fr)}.sale .a{grid-column:2}}
+.alert{display:flex;flex-wrap:wrap;gap:8px}
+.alert input{flex:1 1 180px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+td,th{text-align:left;padding:6px 8px 6px 0;border-top:1px solid var(--line);vertical-align:top}
+td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;padding-right:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;overflow-wrap:anywhere}
+pre{margin:0;overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:.78rem;line-height:1.45}
+footer{font-size:.82rem;color:var(--muted);max-width:80ch}
+@media (prefers-reduced-motion:no-preference){#plan .seat{transition:fill .15s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="crumbs">Salles › Paris › <b>L'Olympia</b></div>
+  <h1>L'Olympia : où s'asseoir ?</h1>
+  <p class="lede">Cliquez sur une place pour voir la scène comme si vous y étiez, avec la distance, une note de visibilité et le prix de la catégorie.</p>
+  <div class="facts">
+    <span><strong>28 boulevard des Capucines</strong>, Paris 9<sup>e</sup></span>
+    <span>Métro <strong>Opéra</strong>, <strong>Madeleine</strong> · RER <strong>Auber</strong></span>
+    <span>Deux niveaux : <strong>orchestre</strong> et <strong>mezzanine</strong></span>
+  </div>
+  <p class="notice"><strong>Démo.</strong> Plan schématique dessiné à la main, non officiel : nombre de rangs, numérotation, distances, catégories et prix sont des exemples. Les événements de l'agenda sont fictifs. Site indépendant, sans lien avec L'Olympia.</p>
+</header>
+
+<section class="tool" aria-label="Plan interactif">
+  <div class="card planCard">
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Configuration de la salle">
+        <button type="button" id="cfgAssis" aria-pressed="true">Tout assis</button>
+        <button type="button" id="cfgFosse" aria-pressed="false">Fosse debout</button>
+      </div>
+      <button type="button" class="btn ghost sm" id="best">Meilleure vue pour mon budget</button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Catégories affichées"></div>
+    <div class="budget">
+      <label for="budget">Budget maximum</label>
+      <input type="range" id="budget" min="35" max="95" step="1" value="95">
+      <output id="budgetOut" for="budget">95 €</output>
+      <span class="muted" id="count"></span>
+    </div>
+    <svg id="plan" role="img" aria-label="Plan schématique de la salle, scène en haut"></svg>
+    <form class="finder" id="finder" aria-label="Aller à une place précise">
+      <label>Niveau
+        <select id="fLevel"><option value="O">Orchestre</option><option value="M">Mezzanine</option></select>
+      </label>
+      <label>Rang <select id="fRow"></select></label>
+      <label>Place <select id="fSeat"></select></label>
+      <button type="submit" class="btn ghost sm">Voir cette place</button>
+    </form>
+  </div>
+
+  <aside class="side">
+    <div class="card detail" aria-live="polite">
+      <svg id="view" viewBox="0 0 320 190" role="img" aria-label="Vue simulée de la scène depuis la place choisie"></svg>
+      <div class="viewcap">Vue simulée à partir de la position de la place. Une vraie photo par bloc la remplacerait.</div>
+      <div class="where">
+        <h3 id="dTitle"></h3>
+        <span class="cat" id="dCat"></span>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="dDist"></b><span>de la scène</span></div>
+        <div class="stat"><b id="dScore"></b><span>note de vue /10</span></div>
+        <div class="stat"><b id="dPrice"></b><span>prix d'exemple</span></div>
+      </div>
+      <div class="meter" aria-hidden="true"><i id="dMeter"></i></div>
+      <ul class="notes" id="dNotes"></ul>
+      <div class="cta">
+        <button type="button" class="btn" id="buy">Voir les billets de cette catégorie</button>
+        <div class="flash" id="buyMsg"></div>
+      </div>
+    </div>
+
+    <div class="card seo">
+      <h3>La page que Google indexerait</h3>
+      <div class="serp">
+        <div class="u" id="sUrl"></div>
+        <div class="t" id="sTitle"></div>
+        <div class="d" id="sDesc"></div>
+      </div>
+      <p class="small muted" id="sCount"></p>
+    </div>
+  </aside>
+</section>
+
+<section class="cols">
+  <div class="card block">
+    <h2>Prochaines mises en vente</h2>
+    <p class="small muted">Événements fictifs, pour montrer le format. Les dates sont calculées à partir d'aujourd'hui.</p>
+    <div id="sales"></div>
+    <form class="alert" id="alertForm">
+      <input type="email" id="alertMail" placeholder="votre@email.fr" aria-label="Adresse email pour les alertes" autocomplete="email">
+      <button type="submit" class="btn">M'alerter à l'ouverture</button>
+    </form>
+    <div class="flash" id="alertMsg"></div>
+  </div>
+
+  <div class="card block">
+    <h2>Ce que le site génère</h2>
+    <p class="small muted">Chaque ligne du tableau est un gabarit de page alimenté par les données de la salle.</p>
+    <table>
+      <thead><tr><th>Type de page</th><th>Exemple d'adresse</th><th class="num">Pages</th></tr></thead>
+      <tbody id="pages"></tbody>
+    </table>
+    <h3>Données structurées d'un événement</h3>
+    <pre id="jsonld"></pre>
+  </div>
+</section>
+
+<footer>
+  Pour passer de la démo au réel : relever le plan officiel et les configurations par tournée, ajouter une photo par bloc, brancher les liens du programme d'affiliation et un envoi d'emails pour les alertes.
+</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg";
+function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e;}
+function $(id){return document.getElementById(id);}
+function fr(n,d){return n.toFixed(d==null?0:d).replace(".",",");}
+
+/* ---------- Données d'exemple ---------- */
+var CATS=[
+  {k:0,name:"Carré Or",price:89,color:"var(--or)"},
+  {k:1,name:"Catégorie 1",price:69,color:"var(--c1)"},
+  {k:2,name:"Catégorie 2",price:52,color:"var(--c2)"},
+  {k:3,name:"Catégorie 3",price:39,color:"var(--c3)"}
+];
+var PIT={price:55};
+var SW=0.52, AISLE=1.1, OVER_FROM=18; /* rang d'orchestre à partir duquel on est sous la mezzanine (exemple) */
+
+function buildLevel(level,rows,blocks,y0,pitch,curve){
+  var out=[];
+  for(var r=0;r<rows;r++){
+    var b=blocks(r), n=b[0]+b[1]+b[2];
+    var width=n*SW+2*AISLE, x=-width/2+SW/2, num=1;
+    for(var bi=0;bi<3;bi++){
+      for(var s=0;s<b[bi];s++){
+        var yy=y0+r*pitch+curve*x*x;
+        out.push({level:level,row:r+1,num:num++,block:bi,x:x,y:yy,r:r});
+        x+=SW;
+      }
+      x+=AISLE;
+    }
+  }
+  return out;
+}
+var seats=buildLevel("O",30,function(r){return r<3?[6,18,6]:[9,18,9];},9,0.9,0.004)
+  .concat(buildLevel("M",14,function(){return [11,22,11];},40.5,0.95,0.008));
+
+seats.forEach(function(s,i){
+  s.i=i;
+  var centre=s.block===1;
+  if(s.level==="O"){
+    s.dh=3.2+s.r*0.9; s.h=0.2+s.r*0.04;
+    s.under=s.row>=OVER_FROM;
+    s.cat = (centre&&s.row>=2&&s.row<=9)?0 : s.row<=16?1 : s.row<=24?2 : 3;
+  }else{
+    s.dh=19+s.r*0.95; s.h=6.5+s.r*0.42; s.under=false;
+    s.cat = (centre&&s.row<=4)?1 : s.row<=9?2 : 3;
+  }
+  s.dist=Math.sqrt(s.dh*s.dh+s.x*s.x+(s.level==="M"?s.h*s.h:0));
+  s.angle=Math.atan2(Math.abs(s.x),s.dh)*180/Math.PI;
+  var sc=10-Math.max(0,s.dist-9)*0.13-s.angle*0.055;
+  if(s.dh<5.5)sc-=(5.5-s.dh)*0.55;
+  if(s.under)sc-=0.6;
+  if(s.level==="M"&&s.row<=3)sc+=0.9;
+  s.score=Math.max(3.5,Math.min(9.8,sc));
+  s.price=CATS[s.cat].price;
+});
+
+/* ---------- État ---------- */
+var state={fosse:false,cats:[true,true,true,true],budget:95,sel:null,pit:false};
+var plan=$("plan"), nodes=[], gO, gM, gPit, ring, sight;
+
+/* ---------- Plan ---------- */
+function drawPlan(){
+  plan.setAttribute("viewBox","-14.5 -0.5 29 57.5");
+  plan.appendChild(el("rect",{class:"hall",x:-14,y:0,width:28,height:56.5,rx:1.2}));
+  plan.appendChild(el("path",{class:"stage",d:"M-8 0.6H8V6.2Q0 7.4 -8 6.2Z"}));
+  plan.appendChild(el("text",{class:"stageTxt",x:0,y:4,"text-anchor":"middle"},"SCÈNE"));
+  plan.appendChild(el("text",{class:"zone",x:-13.3,y:8.1},"ORCHESTRE"));
+  plan.appendChild(el("text",{class:"zone",x:-13.3,y:39.3},"MEZZANINE"));
+  plan.appendChild(el("rect",{class:"over",x:-11.6,y:9+ (OVER_FROM-1)*0.9-0.45,width:23.2,height:(30-OVER_FROM+1)*0.9+0.5,rx:.4}));
+  plan.appendChild(el("text",{class:"lbl",x:13.6,y:36.9,"text-anchor":"end"},"zone grisée : sous la mezzanine"));
+  gO=el("g",{}); gM=el("g",{}); gPit=el("g",{style:"display:none"});
+  gPit.appendChild(el("rect",{class:"pit",id:"pitRect",x:-10.9,y:8.6,width:21.8,height:27.4,rx:.8,tabindex:0,role:"button","aria-label":"Fosse debout, placement libre"}));
+  gPit.appendChild(el("text",{class:"pitTxt",x:0,y:22.5,"text-anchor":"middle"},"FOSSE DEBOUT"));
+  gPit.appendChild(el("text",{class:"pitTxt",x:0,y:24.6,"text-anchor":"middle",style:"font-size:.9px;font-weight:600"},"placement libre"));
+  var lastRow={};
+  seats.forEach(function(s){
+    var c=el("circle",{class:"seat k"+s.cat,cx:s.x.toFixed(2),cy:s.y.toFixed(2),r:.2,"data-i":s.i});
+    nodes.push(c);(s.level==="O"?gO:gM).appendChild(c);
+    var key=s.level+s.row;
+    if(!lastRow[key]&&(s.row===1||s.row%5===0)){lastRow[key]=1;
+      (s.level==="O"?gO:gM).appendChild(el("text",{class:"lbl",x:(s.x-0.75).toFixed(2),y:(s.y+0.22).toFixed(2),"text-anchor":"end"},String(s.row)));}
+  });
+  plan.appendChild(gO);plan.appendChild(gPit);plan.appendChild(gM);
+  sight=el("line",{class:"sight",x1:0,y1:6.6,x2:0,y2:6.6});
+  ring=el("circle",{class:"ring",r:.42,cx:0,cy:-5});
+  plan.appendChild(sight);plan.appendChild(ring);
+}
+
+function visible(s){return state.cats[s.cat]&&s.price<=state.budget&&!(state.fosse&&s.level==="O");}
+
+function refresh(){
+  var n=0;
+  seats.forEach(function(s){
+    var ok=state.cats[s.cat]&&s.price<=state.budget;
+    nodes[s.i].setAttribute("class","seat "+(ok?"k"+s.cat:"dim"));
+    if(visible(s))n++;
+  });
+  gO.style.display=state.fosse?"none":"";
+  gPit.style.display=state.fosse?"":"none";
+  $("count").textContent=n.toLocaleString("fr-FR")+" places dans ce budget";
+  $("budgetOut").textContent=state.budget+" €";
+}
+
+/* ---------- Vue simulée ---------- */
+function drawView(o){
+  var v=$("view");while(v.firstChild)v.removeChild(v.firstChild);
+  var f=175, d=o.dh, y0=92;
+  var cx=160-(o.x/d)*f, w=(14/d)*f, floorY=y0+((o.h+0.15)/d)*f, top=floorY-(7/d)*f, front=(1.1/d)*f;
+  var defs=el("defs",{});
+  var g=el("linearGradient",{id:"lit",x1:0,y1:0,x2:0,y2:1});
+  g.appendChild(el("stop",{offset:"0","stop-color":"#3a1d2c"}));g.appendChild(el("stop",{offset:"1","stop-color":"#e9b9a0"}));
+  defs.appendChild(g);v.appendChild(defs);
+  v.appendChild(el("rect",{x:0,y:0,width:320,height:190,fill:"#160c10"}));
+  if(o.level==="M"){
+    v.appendChild(el("path",{d:"M"+(cx-w/2-6)+" "+(floorY+front)+"L"+(cx+w/2+6)+" "+(floorY+front)+"L360 190L-40 190Z",fill:"#5a1422"}));
+    for(var r=1;r<7;r++){var yy=floorY+front+(190-floorY-front)*(r/7)*(r/7+0.3)/1.3;
+      v.appendChild(el("line",{x1:-40,y1:yy,x2:360,y2:yy,stroke:"#3d0d17","stroke-width":1+r*0.5}));}
+  }
+  v.appendChild(el("rect",{x:cx-w/2,y:top,width:w,height:floorY-top,fill:"url(#lit)"}));
+  v.appendChild(el("rect",{x:cx-w/2,y:top,width:w*0.11,height:floorY-top,fill:"#9c1226"}));
+  v.appendChild(el("rect",{x:cx+w/2-w*0.11,y:top,width:w*0.11,height:floorY-top,fill:"#9c1226"}));
+  v.appendChild(el("rect",{x:cx-w/2,y:top-(0.9/d)*f,width:w,height:(0.9/d)*f,fill:"#7c0e1e"}));
+  v.appendChild(el("rect",{x:cx-w/2-4,y:floorY,width:w+8,height:front,fill:"#0a0507"}));
+  var ph=(1.75/d)*f; /* silhouette de l'artiste, à l'échelle */
+  v.appendChild(el("rect",{x:cx-ph*0.11,y:floorY-ph*0.82,width:ph*0.22,height:ph*0.82,rx:ph*0.08,fill:"#120a0d"}));
+  v.appendChild(el("circle",{cx:cx,cy:floorY-ph*0.91,r:ph*0.09,fill:"#120a0d"}));
+  if(o.level==="O"||o.pit){
+    var rows=o.pit?4:3;
+    for(var k=0;k<rows;k++){
+      var base=190-k*17+(o.pit?-6:8), rad=(o.pit?13:11)-k*2.4, step=rad*2.5;
+      for(var hx=-10+(k%2)*step/2;hx<340;hx+=step){
+        v.appendChild(el("circle",{cx:hx,cy:base-rad*2.2,r:rad,fill:"#07040a"}));
+        v.appendChild(el("rect",{x:hx-rad*1.25,y:base-rad*1.3,width:rad*2.5,height:60,rx:rad*0.7,fill:"#07040a"}));
+        if(o.pit&&((hx*7+k*13)|0)%5===0)v.appendChild(el("rect",{x:hx+rad*0.7,y:base-rad*5,width:rad*0.5,height:rad*3.6,rx:rad*0.25,fill:"#07040a"}));
+      }
+    }
+  }
+  if(o.level==="M"){
+    v.appendChild(el("rect",{x:0,y:170,width:320,height:20,fill:"#0a0507"}));
+    v.appendChild(el("rect",{x:0,y:166,width:320,height:4,fill:"#b9851c"}));
+  }
+  if(o.under){
+    v.appendChild(el("rect",{x:0,y:0,width:320,height:34+Math.min(22,(o.row-OVER_FROM)*2),fill:"#050305"}));
+  }
+}
+
+/* ---------- Fiche ---------- */
+function levelName(l){return l==="O"?"Orchestre":"Mezzanine";}
+function side(s){return s.block===0?"côté gauche":s.block===2?"côté droit":"centre";}
+
+function showSeat(s){
+  state.sel=s;state.pit=false;
+  ring.setAttribute("cx",s.x);ring.setAttribute("cy",s.y);ring.setAttribute("r",.42);
+  sight.setAttribute("x2",s.x);sight.setAttribute("y2",s.y);
+  drawView(s);
+  var c=CATS[s.cat];
+  $("dTitle").textContent=levelName(s.level)+" · rang "+s.row+" · place "+s.num;
+  $("dCat").innerHTML='<i style="background:'+c.color+'"></i>'+c.name;
+  $("dDist").textContent=fr(s.dist)+" m";
+  $("dScore").textContent=fr(s.score,1);
+  $("dPrice").textContent=s.price+" €";
+  $("dMeter").style.width=(s.score*10)+"%";
+  var notes=[];
+  notes.push("Place "+side(s)+", angle de "+fr(s.angle)+"° par rapport à l'axe de la scène.");
+  if(s.dh<5.5)notes.push("Très près : on lève la tête, et le son vient surtout des retours de scène.");
+  if(s.under)notes.push("Sous la mezzanine : le haut du décor et les écrans peuvent être coupés.");
+  if(s.level==="M"&&s.row<=3)notes.push("Premiers rangs de mezzanine : vue dégagée par-dessus l'orchestre.");
+  if(s.level==="M"&&s.row>9)notes.push("Fond de mezzanine : vue d'ensemble, visages peu lisibles sans écran.");
+  if(s.angle>30)notes.push("Vue de biais : un côté du plateau peut être masqué.");
+  var better=seats.filter(function(t){return visible(t)&&t.price<s.price&&t.score>s.score;}).length;
+  notes.push(better?better+" places moins chères ont une meilleure note.":"Aucune place moins chère n'a une meilleure note.");
+  $("dNotes").innerHTML=notes.map(function(n){return "<li>"+n+"</li>";}).join("");
+  $("buy").textContent="Voir les billets en "+c.name;
+  $("buyMsg").textContent="";
+  var slug=(s.level==="O"?"orchestre":"mezzanine")+"/rang-"+s.row+"/";
+  $("sUrl").textContent="exemple.fr › salles › olympia-paris › "+slug.replace(/\//g," › ").replace(/ › $/,"");
+  $("sTitle").textContent="Vue depuis le rang "+s.row+" "+(s.level==="O"?"de l'orchestre":"de la mezzanine")+" à l'Olympia";
+  $("sDesc").textContent="À environ "+fr(s.dh)+" m de la scène"+(s.under?", sous la mezzanine":"")+". Vue, note de visibilité, catégorie de prix et billets disponibles pour les prochains concerts.";
+  syncFinder(s);
+}
+
+function showPit(){
+  state.pit=true;state.sel=null;
+  var o={level:"O",pit:true,x:0,dh:11,h:0.1,under:false,row:1};
+  ring.setAttribute("cx",0);ring.setAttribute("cy",17);ring.setAttribute("r",.6);
+  sight.setAttribute("x2",0);sight.setAttribute("y2",17);
+  drawView(o);
+  $("dTitle").textContent="Fosse debout · placement libre";
+  $("dCat").innerHTML='<i style="background:var(--c1)"></i>Fosse';
+  $("dDist").textContent="≈ 11 m";
+  $("dScore").textContent="–";
+  $("dPrice").textContent=PIT.price+" €";
+  $("dMeter").style.width="0%";
+  $("dNotes").innerHTML="<li>La vue dépend de l'heure d'arrivée et de votre taille.</li><li>Vue simulée depuis le milieu de la fosse. Selon l'endroit, de 3 à 30 m de la scène.</li><li>La mezzanine reste assise et numérotée dans cette configuration.</li>";
+  $("buy").textContent="Voir les billets en fosse";
+  $("buyMsg").textContent="";
+  $("sUrl").textContent="exemple.fr › salles › olympia-paris › fosse";
+  $("sTitle").textContent="Fosse ou mezzanine à l'Olympia : que choisir ?";
+  $("sDesc").textContent="Fosse debout en placement libre ou mezzanine assise : distance à la scène, visibilité et écart de prix pour décider avant d'acheter.";
+}
+
+/* ---------- Recherche par rang et place ---------- */
+function fillRows(){
+  var l=$("fLevel").value, max=l==="O"?30:14, h="";
+  for(var r=1;r<=max;r++)h+="<option>"+r+"</option>";
+  $("fRow").innerHTML=h;fillSeats();
+}
+function fillSeats(){
+  var l=$("fLevel").value, r=+$("fRow").value, h="";
+  seats.forEach(function(s){if(s.level===l&&s.row===r)h+="<option>"+s.num+"</option>";});
+  $("fSeat").innerHTML=h;
+}
+function syncFinder(s){
+  $("fLevel").value=s.level;fillRows();$("fRow").value=s.row;fillSeats();$("fSeat").value=s.num;
+}
+
+/* ---------- Agenda fictif ---------- */
+var MONTHS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+var SALES=[
+  {n:"Exemple A · tournée d'un groupe rock",inDays:2,showIn:96,cfg:"Fosse debout + mezzanine",from:45},
+  {n:"Exemple B · humoriste, 3 soirs",inDays:5,showIn:131,cfg:"Tout assis",from:39},
+  {n:"Exemple C · chanteuse pop, date unique",inDays:9,showIn:164,cfg:"Tout assis",from:52},
+  {n:"Exemple D · orchestre de musiques de film",inDays:16,showIn:203,cfg:"Tout assis",from:39}
+];
+function drawSales(){
+  var now=new Date(), h="";
+  SALES.forEach(function(e){
+    var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+e.inDays,10,0,0);
+    var show=new Date(now.getFullYear(),now.getMonth(),now.getDate()+e.showIn);
+    var hrs=Math.max(0,Math.round((d-now)/36e5)), left=hrs>=48?Math.floor(hrs/24)+" j":hrs+" h";
+    h+='<div class="sale"><div class="d"><b>'+d.getDate()+'</b><span>'+MONTHS[d.getMonth()]+'</span></div>'+
+       '<div><div class="n">'+e.n+'</div><div class="m">Vente à 10 h · concert le '+show.getDate()+' '+MONTHS[show.getMonth()]+' '+show.getFullYear()+' · '+e.cfg+' · dès '+e.from+' €</div></div>'+
+       '<div class="a"><span class="pill">ouvre dans '+left+'</span></div></div>';
+  });
+  $("sales").innerHTML=h;
+  var s0=new Date(now.getFullYear(),now.getMonth(),now.getDate()+SALES[0].showIn,20,0,0);
+  var iso=s0.getFullYear()+"-"+String(s0.getMonth()+1).padStart(2,"0")+"-"+String(s0.getDate()).padStart(2,"0")+"T20:00";
+  $("jsonld").textContent=JSON.stringify({
+    "@context":"https://schema.org","@type":"MusicEvent",
+    "name":"Exemple A à L'Olympia","startDate":iso,
+    "location":{"@type":"MusicVenue","name":"L'Olympia","address":"28 boulevard des Capucines, 75009 Paris"},
+    "offers":{"@type":"AggregateOffer","lowPrice":"45","highPrice":"89","priceCurrency":"EUR","url":"https://exemple.fr/go/…"}
+  },null,2);
+}
+function drawPages(){
+  var rowsO=30, rowsM=14;
+  var rows=[
+    ["Salle","/salles/olympia-paris/",1],
+    ["Niveau","/salles/olympia-paris/mezzanine/",2],
+    ["Rang","/salles/olympia-paris/orchestre/rang-12/",rowsO+rowsM],
+    ["Catégorie","/salles/olympia-paris/carre-or/",CATS.length],
+    ["Comparatif","/salles/olympia-paris/fosse-ou-mezzanine/",3],
+    ["Mise en vente","/billetterie/exemple-a-olympia/",SALES.length]
+  ], tot=0;
+  $("pages").innerHTML=rows.map(function(r){tot+=r[2];return "<tr><td>"+r[0]+"</td><td><code>"+r[1]+"</code></td><td class='num'>"+r[2]+"</td></tr>";}).join("")+
+    "<tr><th colspan='2'>Total pour une salle</th><td class='num'>"+tot+"</td></tr>";
+  $("sCount").textContent="Une page par rang plutôt que par siège : "+(rowsO+rowsM)+" pages assez riches pour être utiles, au lieu de "+seats.length.toLocaleString("fr-FR")+" pages quasi identiques.";
+}
+
+/* ---------- Événements ---------- */
+function drawChips(){
+  $("chips").innerHTML=CATS.map(function(c){
+    return '<button type="button" class="chip" data-k="'+c.k+'" aria-pressed="true"><i style="background:'+c.color+'"></i>'+c.name+' · '+c.price+' €</button>';
+  }).join("");
+}
+$("chips").addEventListener("click",function(e){
+  var b=e.target.closest(".chip");if(!b)return;
+  var k=+b.dataset.k;state.cats[k]=!state.cats[k];b.setAttribute("aria-pressed",state.cats[k]);refresh();
+});
+$("budget").addEventListener("input",function(){state.budget=+this.value;refresh();});
+plan.addEventListener("click",function(e){
+  var t=e.target;
+  if(t.id==="pitRect"){showPit();return;}
+  if(t.dataset&&t.dataset.i!=null)showSeat(seats[+t.dataset.i]);
+});
+plan.addEventListener("keydown",function(e){if(e.target.id==="pitRect"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();showPit();}});
+function setCfg(f){
+  state.fosse=f;$("cfgAssis").setAttribute("aria-pressed",!f);$("cfgFosse").setAttribute("aria-pressed",f);
+  $("fLevel").querySelector('option[value="O"]').disabled=f;
+  refresh();
+  if(f){showPit();}
+  else if(state.pit||!state.sel){pickBest();}
+}
+$("cfgAssis").addEventListener("click",function(){setCfg(false);});
+$("cfgFosse").addEventListener("click",function(){setCfg(true);});
+function pickBest(){
+  var best=null;
+  seats.forEach(function(s){if(visible(s)&&(!best||s.score>best.score))best=s;});
+  if(best)showSeat(best);
+  else $("buyMsg").textContent="Aucune place ne correspond : augmentez le budget ou réactivez une catégorie.";
+}
+$("best").addEventListener("click",pickBest);
+$("fLevel").addEventListener("change",fillRows);
+$("fRow").addEventListener("change",fillSeats);
+$("finder").addEventListener("submit",function(e){
+  e.preventDefault();
+  var l=$("fLevel").value, r=+$("fRow").value, n=+$("fSeat").value;
+  for(var i=0;i<seats.length;i++){var s=seats[i];if(s.level===l&&s.row===r&&s.num===n){showSeat(s);break;}}
+});
+$("buy").addEventListener("click",function(){
+  $("buyMsg").textContent="Démo : ici, un lien d'affiliation ouvrirait la billetterie directement sur cette catégorie.";
+});
+$("alertForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  $("alertMsg").textContent=$("alertMail").value.indexOf("@")>0
+    ?"Démo : aucune adresse n'est enregistrée. En réel, un email partirait à l'ouverture de chaque billetterie."
+    :"Saisissez une adresse email valide, par exemple prenom@exemple.fr.";
+});
+
+/* ---------- Démarrage : une place déjà choisie ---------- */
+drawPlan();drawChips();fillRows();drawSales();drawPages();refresh();
+var start=seats.filter(function(s){return s.level==="O"&&s.row===12&&s.block===1;})[8];
+showSeat(start);
+})();
+</script>
+</body>
+</html>
